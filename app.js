@@ -113,3 +113,140 @@ document.addEventListener('DOMContentLoaded', () => {
     initParticles();
     animateParticles();
 });
+
+// --- ANIMACIONES DE SCROLL (Intersection Observer) ---
+
+// 1. Seleccionamos todos los elementos que tengan la clase 'reveal'
+const reveals = document.querySelectorAll('.reveal');
+
+// 2. Creamos el observador
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        // Si el elemento entra en la pantalla...
+        if (entry.isIntersecting) {
+            // Le agregamos la clase 'active' para que aparezca
+            entry.target.classList.add('active');
+            
+            // (Opcional) Dejamos de observarlo para que la animación solo ocurra una vez
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.15 // Se activa cuando el 15% del elemento ya es visible
+});
+
+// 3. Le decimos al observador que vigile cada elemento de la lista
+reveals.forEach(reveal => {
+    observer.observe(reveal);
+});
+
+// --- MODO OSCURO / CLARO ---
+
+const themeToggle = document.getElementById('theme-toggle');
+const body = document.body;
+
+// 1. Revisar si el usuario ya tenía una preferencia guardada en su navegador (localStorage)
+const currentTheme = localStorage.getItem('theme');
+
+// Si la preferencia era el modo claro, se lo aplicamos de inmediato al cargar la página
+if (currentTheme === 'light') {
+    body.classList.add('light-mode');
+    themeToggle.innerText = '🌙'; // Cambiamos el icono a la luna
+}
+
+// 2. Escuchar cuando el usuario hace clic en el botón
+themeToggle.addEventListener('click', () => {
+    // Alternamos la clase 'light-mode' en el body
+    body.classList.toggle('light-mode');
+    
+    // 3. Revisamos qué modo quedó activo para cambiar el icono y guardar en localStorage
+    if (body.classList.contains('light-mode')) {
+        themeToggle.innerText = '🌙'; // Modo claro activo, mostramos la luna
+        localStorage.setItem('theme', 'light'); // Guardamos la preferencia
+    } else {
+        themeToggle.innerText = '☀️'; // Modo oscuro activo, mostramos el sol
+        localStorage.setItem('theme', 'dark'); // Guardamos la preferencia
+    }
+});
+
+// --- ALERTAS DEL FORMULARIO DE CONTACTO (VERSIÓN FORMSPREE) ---
+
+const formContacto = document.querySelector('form');
+
+if (formContacto) {
+    formContacto.addEventListener('submit', async function(evento) {
+        // 1. Detenemos el viaje forzado a la página de Formspree
+        evento.preventDefault(); 
+
+        // 2. Empaquetamos los datos que el usuario escribió
+        const datos = new FormData(formContacto);
+
+        try {
+            // 3. Enviamos los datos a Formspree silenciosamente en segundo plano
+            const respuesta = await fetch(formContacto.action, {
+                method: formContacto.method,
+                body: datos,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            // 4. Si Formspree nos confirma que recibió el correo con éxito...
+            if (respuesta.ok) {
+                // Preparamos los colores según el modo activo
+                const esModoClaro = document.body.classList.contains('light-mode');
+                const colorFondo = esModoClaro ? '#ffffff' : '#161b22';
+                const colorTexto = esModoClaro ? '#111827' : '#ffffff';
+
+                // Lanzamos la alerta moderna de LumenDev
+                Swal.fire({
+                    title: '¡Mensaje Enviado!',
+                    text: 'Gracias por escribirme. Me pondré en contacto contigo muy pronto.',
+                    icon: 'success',
+                    confirmButtonText: '¡Genial!',
+                    confirmButtonColor: '#00ffcc', 
+                    background: colorFondo,
+                    color: colorTexto
+                }).then(() => {
+                    formContacto.reset(); // Limpiamos las casillas al cerrar la alerta
+                });
+            } else {
+                // Si Formspree reporta algún problema (ej. campo faltante)
+                Swal.fire({
+                    title: '¡Ups!',
+                    text: 'Hubo un problema al enviar el mensaje. Intenta de nuevo.',
+                    icon: 'error',
+                    confirmButtonColor: '#00ffcc'
+                });
+            }
+        } catch (error) {
+            console.error("Error de conexión:", error);
+        }
+    });
+}
+
+// --- CALCULADORA DE PRESUPUESTOS ---
+
+// Seleccionamos todos los checkboxes de los servicios y el texto donde va el total
+const checkboxesServicios = document.querySelectorAll('.servicio-cb');
+const totalTexto = document.getElementById('total-precio');
+
+if (checkboxesServicios.length > 0) {
+    // Le agregamos un "escuchador" a cada casilla
+    checkboxesServicios.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            let total = 0;
+            
+            // Cada vez que haya un cambio, revisamos cuáles están marcados y los sumamos
+            checkboxesServicios.forEach(cb => {
+                if (cb.checked) {
+                    // Convertimos el valor (String) a Número (Float) para poder sumar matemáticamente
+                    total += parseFloat(cb.value);
+                }
+            });
+            
+            // Mostramos el resultado en la pantalla
+            totalTexto.innerText = total;
+        });
+    });
+}

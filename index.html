@@ -41,6 +41,8 @@
             <a href="#servicios">Servicios</a>
             <a href="#sobre-mi">Nosotros</a>
             <a href="#contacto" target="_blank">Contacto</a>
+            <!-- Botón de Modo Oscuro/Claro -->
+            <button id="theme-toggle" class="theme-btn">☀️</button>
         </nav>
         
         <!-- Este div vacío es un truco para equilibrar el Grid y que el nav quede 100% centrado -->
@@ -54,7 +56,7 @@
             <p>Somos LumenDev, transformamos ideas en identidades visuales y desarrollamos sistemas web de alto rendimiento.</p>
             <div class="hero-buttons">
                 <a href="#portafolio" class="btn btn-primary">Ver Portafolio</a>
-                <a href="#contacto" class="btn btn-secondary">Cotizar proyecto</a>
+                <a href="#cotizador" class="btn btn-secondary">Cotizar proyecto</a>
             </div>
         </div>
     </section>
@@ -117,6 +119,34 @@
                 <p>Desarrollo de herramientas digitales, automatizaciones y software a medida utilizando lenguajes como Python y JS.</p>
             </div>
         </div>
+        <!-- Sección de Cotizador Interactivo -->
+<div  id="cotizador" class="cotizador-container reveal">
+    <h3>🧮 Cotiza tu proyecto con LumenDev</h3>
+    <p>Selecciona los servicios que necesitas para ver un estimado:</p>
+    
+    <div class="opciones-servicios">
+        <label>
+            <!-- El atributo 'value' es el precio de cada servicio -->
+            <input type="checkbox" class="servicio-cb" value="150"> Diseño de Landing Page ($150)
+        </label>
+        <label>
+            <input type="checkbox" class="servicio-cb" value="80"> Rediseño de Logotipo ($80)
+        </label>
+        <label>
+            <label>
+            <!-- Cambiamos Identidad Visual por el Sistema Web y añadimos data-evaluar="true" -->
+            <input type="checkbox" class="servicio-cb" value="0" data-evaluar="true"> Desarrollo de Sistema Web a Medida (Previa evaluación)
+        </label>
+        <label>
+            <input type="checkbox" class="servicio-cb" value="50"> Mantenimiento Web Mensual ($50)
+        </label>
+    </div>
+
+    <!-- Modificamos la línea del total para meter el $ dentro del span -->
+    <div class="total-presupuesto">
+        Total estimado: <span id="total-precio">$0</span>
+    </div>
+</div>
     </section>
 
     <!-- SECCIÓN SOBRE MÍ --->
@@ -234,6 +264,9 @@
 </footer>
 <!-- Conexión de las animaciones JavaScript -->
     <script src="app.js"></script>
+
+    <!-- Librería SweetAlert2 para alertas modernas -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 </body>
 </html>
