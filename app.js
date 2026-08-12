@@ -161,10 +161,10 @@ themeToggle.addEventListener('click', () => {
     
     // 3. Revisamos qué modo quedó activo para cambiar el icono y guardar en localStorage
     if (body.classList.contains('light-mode')) {
-        themeToggle.innerText = ' Oscuro 🌙'; // Modo claro activo, mostramos la luna
+        themeToggle.innerText = '🌙'; // Modo claro activo, mostramos la luna
         localStorage.setItem('theme', 'light'); // Guardamos la preferencia
     } else {
-        themeToggle.innerText = 'Claro ☀️'; // Modo oscuro activo, mostramos el sol
+        themeToggle.innerText = '☀️'; // Modo oscuro activo, mostramos el sol
         localStorage.setItem('theme', 'dark'); // Guardamos la preferencia
     }
 });
