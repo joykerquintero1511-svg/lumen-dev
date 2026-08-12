@@ -196,6 +196,7 @@ body {
     margin-bottom: 50px;
     text-align: center;
     box-shadow: #fff 0px 2px 10px;
+    text-shadow: 0 0 10px rgba(15, 240, 165, 0.733);
     
 }
 
@@ -710,8 +711,11 @@ body.light-mode {
     .perfil-texto p {
         color: var(--text-color);
     } 
-    .contacto-sub p {
+    .contacto-sub {
         color: var(--text-color);
+    }
+    .section-title {
+        box-shadow: #000 0px 2px 10px;
     }
 }
 
