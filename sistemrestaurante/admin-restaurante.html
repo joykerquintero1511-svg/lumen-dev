@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo — Brasa &amp; Sazón</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-base: #0c0a09;
+      --bg-surface: #181512;
+      --bg-card: #221e1b;
+      --border: rgba(255, 255, 255, 0.09);
+      --primary: #f97316;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text-main: #fafaf9;
+      --text-muted: #a8a29e;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      padding: 20px 16px 60px;
+      line-height: 1.5;
+    }
+    h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+
+    .container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+    .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge-admin {
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+    input, select {
+      background: #0f0d0c;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .photo-box {
+      grid-column: 1 / -1;
+      background: #14110f;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .photo-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+    .photo-preview {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .split-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 900px) {
+      .split-grid { grid-template-columns: 1.45fr 1fr; align-items: start; }
+    }
+
+    .add-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .add-form .full-span { grid-column: 1 / -1; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .admin-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-item.agotado { opacity: 0.55; border-color: rgba(239, 68, 68, 0.35); }
+
+    .item-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-emoji {
+      font-size: 26px;
+      width: 48px;
+      height: 48px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .item-emoji img { width: 100%; height: 100%; object-fit: cover; }
+
+    .item-details h4 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .tag-cat { font-size: 0.68rem; background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 99px; color: var(--text-muted); }
+
+    .item-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .stock-btn { border: none; border-radius: 99px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .stock-btn.disponible { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .stock-btn.agotado { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .btn-del {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #292524;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge-admin">Panel de Control Privado</span>
+        <h1 style="font-size: 1.35rem; margin-top: 4px;">Gestión del Restaurante</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-green" id="btnVerCliente">
+          👁️ Abrir Vista Cliente con Cambios
+        </button>
+        <button type="button" class="btn btn-danger" id="btnResetDemo">
+          ↺ Restaurar Demo
+        </button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>💱 Tasa del Día y Configuración</h2>
+      </div>
+      <div class="config-grid">
+        <div class="field-group">
+          <label for="cfgNombre">Nombre del Restaurante</label>
+          <input type="text" id="cfgNombre" />
+        </div>
+        <div class="field-group">
+          <label for="cfgTasa">Tasa del Día (Bs. por $1)</label>
+          <input type="text" inputmode="decimal" id="cfgTasa" />
+        </div>
+        <div class="field-group">
+          <label for="cfgDelivery">Costo Delivery ($ USD)</label>
+          <input type="text" inputmode="decimal" id="cfgDelivery" />
+        </div>
+        <div class="field-group">
+          <label for="cfgWhatsapp">WhatsApp Pedidos (Ej: 58412...)</label>
+          <input type="text" id="cfgWhatsapp" />
+        </div>
+        <button type="button" class="btn btn-primary" id="btnGuardarConfig" style="height: 41px; justify-content: center;">
+          💾 Guardar Cambios
+        </button>
+      </div>
+    </section>
+
+    <div class="split-grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>🍽️ Platos del Menú</h2>
+          <span id="countPlatos" style="font-size: 0.82rem; color: var(--text-muted);">0 platos</span>
+        </div>
+
+        <form class="add-form" id="formNuevoPlato">
+          <input type="text" id="pNombre" placeholder="Nombre del plato *" required />
+          <input type="text" inputmode="decimal" id="pPrecio" placeholder="Precio $ *" required />
+          <select id="pCategoria">
+            <option value="Entradas">Entradas</option>
+            <option value="Platos Fuertes" selected>Platos Fuertes</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Postres">Postres</option>
+          </select>
+          <input type="text" id="pEmoji" placeholder="Emoji respaldo (Ej: 🍔)" value="🍽️" />
+          <input type="text" id="pEtiqueta" placeholder="Etiqueta (Ej: Nuevo)" />
+          <input type="text" id="pDesc" class="full-span" placeholder="Ingredientes o descripción breve *" required />
+
+          <div class="photo-box">
+            <div class="photo-left">
+              <div class="photo-preview" id="pFotoPreview">🍽️</div>
+              <div>
+                <div style="font-size: 0.84rem; font-weight: 700;">Foto real del plato (opcional)</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);" id="pFotoStatus">Se comprime automáticamente para ahorrar espacio</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <input type="file" id="pFotoFile" accept="image/*" style="display: none;" />
+              <button type="button" class="btn btn-secondary" id="btnElegirFoto" style="padding: 7px 12px; font-size: 0.8rem;">
+                📷 Subir Foto
+              </button>
+              <button type="button" class="btn btn-del" id="btnQuitarFoto" title="Quitar foto" style="display: none;">✕</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary full-span" style="justify-content: center;">
+            + Añadir Plato al Menú
+          </button>
+        </form>
+
+        <div class="item-list" id="listaPlatosAdmin"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>🧀 Toppings y Acompañantes</h2>
+          <span id="countExtras" style="font-size: 0.82rem; color: var(--text-muted);">0 extras</span>
+        </div>
+
+        <form class="add-form" id="formNuevoExtra">
+          <input type="text" id="eNombre" class="full-span" placeholder="Nombre (Ej: Extra Tocineta / Ración de Yuca) *" required />
+          <select id="eTipo">
+            <option value="Topping">Topping</option>
+            <option value="Acompañante">Acompañante</option>
+          </select>
+          <input type="text" inputmode="decimal" id="ePrecio" placeholder="Precio $ *" required />
+          <button type="submit" class="btn btn-primary full-span" style="justify-content: center;">
+            + Añadir Extra
+          </button>
+        </form>
+
+        <div class="item-list" id="listaExtrasAdmin"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "DEMO_RESTAURANTE_ADMIN_V3";
+    const CLIENT_DB_KEY = "DEMO_RESTAURANTE_CLIENT_V3";
+
+    const DATOS_INICIALES = {
+      config: {
+        nombre: "Brasa & Sazón",
+        logoEmoji: "🔥",
+        NUMERO_RESTAURANTE: "584120000000",
+        COSTO_DELIVERY: 3.00,
+        TASA_CAMBIO: 46.50
+      },
+      platos: [
+        { id: "plato_1", nombre: "Tequeños Artesanales (6 uds)", descripcion: "Crujientes deditos rellenos de queso blanco semiduro con salsa tártara.", precio: 4.50, imagen: "🧀", imagenUrl: "", categoria: "Entradas", etiqueta: "Más vendido", agotado: false },
+        { id: "plato_2", nombre: "Tostones Playeros con Queso", descripcion: "Tostones de plátano verde con queso blanco rallado, pico de gallo y salsa rosada.", precio: 5.00, imagen: "🍌", imagenUrl: "", categoria: "Entradas", etiqueta: "", agotado: false },
+        { id: "plato_3", nombre: "Hamburguesa Brasa Doble", descripcion: "Doble carne a la parrilla (300g), doble cheddar fundido, tocineta y papas fritas.", precio: 9.50, imagen: "🍔", imagenUrl: "", categoria: "Platos Fuertes", etiqueta: "Más vendido", agotado: false },
+        { id: "plato_4", nombre: "Parrilla Mar y Tierra", descripcion: "250g de lomito jugoso, camarones al ajillo, chorizo artesanal, yuca y guasacaca.", precio: 14.00, imagen: "🥩", imagenUrl: "", categoria: "Platos Fuertes", etiqueta: "Especial", agotado: false },
+        { id: "plato_5", nombre: "Alitas BBQ Picantes (10 uds)", descripcion: "Alitas glaseadas en salsa BBQ artesanal con toque de ají dulce y habanero.", precio: 8.50, imagen: "🍗", imagenUrl: "", categoria: "Platos Fuertes", etiqueta: "Picante", agotado: true },
+        { id: "plato_6", nombre: "Papelón con Limón (500ml)", descripcion: "Refrescante bebida tradicional recién exprimida con hierbabuena.", precio: 2.50, imagen: "🍋", imagenUrl: "", categoria: "Bebidas", etiqueta: "", agotado: false },
+        { id: "plato_7", nombre: "Brownie Tibio con Helado", descripcion: "Brownie de chocolate oscuro recién horneado con helado de mantecado.", precio: 4.50, imagen: "🍫", imagenUrl: "", categoria: "Postres", etiqueta: "", agotado: false }
+      ],
+      extras: [
+        { id: "ext_1", nombre: "Extra queso fundido", tipo: "Topping", precio: 1.50, agotado: false },
+        { id: "ext_2", nombre: "Tocineta crujiente", tipo: "Topping", precio: 1.80, agotado: false },
+        { id: "ext_3", nombre: "Porción de papas fritas", tipo: "Acompañante", precio: 2.50, agotado: false },
+        { id: "ext_4", nombre: "Ración de yuca sancochada", tipo: "Acompañante", precio: 2.00, agotado: false },
+        { id: "ext_5", nombre: "Salsa especial de la casa", tipo: "Topping", precio: 1.00, agotado: false }
+      ]
+    };
+
+    let fotoTemporalUrl = "";
+
+    function leerNumero(valor) {
+      if (!valor) return 0;
+      const limpio = String(valor).replace(",", ".").trim();
+      const num = parseFloat(limpio);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generarIdUnico(prefijo) {
+      return `${prefijo}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function cargarDB() {
+      try {
+        const guardada = localStorage.getItem(DB_KEY);
+        if (guardada) return JSON.parse(guardada);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DATOS_INICIALES));
+    }
+
+    function guardarDB(db) {
+      try {
+        const serializado = JSON.stringify(db);
+        localStorage.setItem(DB_KEY, serializado);
+        localStorage.setItem(CLIENT_DB_KEY, serializado);
+      } catch (e) {
+        notificar("⚠️ Almacenamiento lleno: reduce el tamaño o cantidad de fotos");
+      }
+    }
+
+    let db = cargarDB();
+    guardarDB(db);
+
+    function notificar(texto) {
+      const t = document.getElementById("toast");
+      t.textContent = texto;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function comprimirImagen(file, maxWidth = 480, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const escala = img.width > maxWidth ? maxWidth / img.width : 1;
+            const width = Math.round(img.width * escala);
+            const height = Math.round(img.height * escala);
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function actualizarPreviewFoto() {
+      const preview = document.getElementById("pFotoPreview");
+      const status = document.getElementById("pFotoStatus");
+      const btnQuitar = document.getElementById("btnQuitarFoto");
+      const emojiRespaldo = escapeHtml(document.getElementById("pEmoji").value.trim() || "🍽️");
+
+      if (fotoTemporalUrl) {
+        preview.innerHTML = `<img src="${fotoTemporalUrl}" alt="Vista previa" />`;
+        const kb = Math.round((fotoTemporalUrl.length * 3) / 4 / 1024);
+        status.textContent = `Foto lista (~${kb} KB comprimida)`;
+        btnQuitar.style.display = "inline-flex";
+      } else {
+        preview.innerHTML = emojiRespaldo;
+        status.textContent = "Sin foto: se mostrará el emoji elegido";
+        btnQuitar.style.display = "none";
+      }
+    }
+
+    function renderMediaAdmin(plato) {
+      if (plato.imagenUrl) {
+        return `<img src="${plato.imagenUrl}" alt="${escapeHtml(plato.nombre)}" />`;
+      }
+      return escapeHtml(plato.imagen || "🍽️");
+    }
+
+    function renderAdmin() {
+      document.getElementById("cfgNombre").value = db.config.nombre;
+      document.getElementById("cfgTasa").value = db.config.TASA_CAMBIO;
+      document.getElementById("cfgDelivery").value = db.config.COSTO_DELIVERY;
+      document.getElementById("cfgWhatsapp").value = db.config.NUMERO_RESTAURANTE;
+
+      const listaPlatos = document.getElementById("listaPlatosAdmin");
+      listaPlatos.innerHTML = "";
+      document.getElementById("countPlatos").textContent = `${db.platos.length} platos`;
+
+      db.platos.forEach(plato => {
+        const div = document.createElement("div");
+        div.className = `admin-item ${plato.agotado ? "agotado" : ""}`;
+        div.innerHTML = `
+          <div class="item-main">
+            <div class="item-emoji">${renderMediaAdmin(plato)}</div>
+            <div class="item-details">
+              <h4>${escapeHtml(plato.nombre)} <span class="tag-cat">${escapeHtml(plato.categoria)}</span></h4>
+              <div class="item-meta">$${Number(plato.precio).toFixed(2)} • ${escapeHtml(plato.descripcion)}</div>
+            </div>
+          </div>
+          <div class="item-controls">
+            <button type="button" class="stock-btn ${plato.agotado ? "agotado" : "disponible"}" onclick="toggleStockPlato('${plato.id}')">
+              ${plato.agotado ? "🚫 Agotado" : "✅ Disponible"}
+            </button>
+            <button type="button" class="btn-del" onclick="eliminarPlato('${plato.id}')" title="Eliminar">🗑️</button>
+          </div>
+        `;
+        listaPlatos.appendChild(div);
+      });
+
+      const listaExtras = document.getElementById("listaExtrasAdmin");
+      listaExtras.innerHTML = "";
+      document.getElementById("countExtras").textContent = `${db.extras.length} items`;
+
+      db.extras.forEach(extra => {
+        const div = document.createElement("div");
+        div.className = `admin-item ${extra.agotado ? "agotado" : ""}`;
+        div.innerHTML = `
+          <div class="item-main">
+            <div class="item-details">
+              <h4>${escapeHtml(extra.nombre)} <span class="tag-cat">${escapeHtml(extra.tipo)}</span></h4>
+              <div class="item-meta">+$${Number(extra.precio).toFixed(2)}</div>
+            </div>
+          </div>
+          <div class="item-controls">
+            <button type="button" class="stock-btn ${extra.agotado ? "agotado" : "disponible"}" onclick="toggleStockExtra('${extra.id}')">
+              ${extra.agotado ? "🚫 Agotado" : "✅ Disponible"}
+            </button>
+            <button type="button" class="btn-del" onclick="eliminarExtra('${extra.id}')" title="Eliminar">🗑️</button>
+          </div>
+        `;
+        listaExtras.appendChild(div);
+      });
+
+      actualizarPreviewFoto();
+    }
+
+    function sincronizarConfigInputs() {
+      db.config.nombre = document.getElementById("cfgNombre").value.trim() || "Brasa & Sazón";
+      db.config.TASA_CAMBIO = leerNumero(document.getElementById("cfgTasa").value);
+      db.config.COSTO_DELIVERY = leerNumero(document.getElementById("cfgDelivery").value);
+      db.config.NUMERO_RESTAURANTE = document.getElementById("cfgWhatsapp").value.trim();
+      guardarDB(db);
+    }
+
+    document.getElementById("btnElegirFoto").addEventListener("click", () => {
+      document.getElementById("pFotoFile").click();
+    });
+
+    document.getElementById("pFotoFile").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        fotoTemporalUrl = await comprimirImagen(file, 480, 0.72);
+        actualizarPreviewFoto();
+        notificar("📷 Foto comprimida y lista");
+      } catch (err) {
+        notificar("⚠️ No se pudo procesar la imagen");
+      }
+    });
+
+    document.getElementById("btnQuitarFoto").addEventListener("click", () => {
+      fotoTemporalUrl = "";
+      document.getElementById("pFotoFile").value = "";
+      actualizarPreviewFoto();
+    });
+
+    document.getElementById("pEmoji").addEventListener("input", () => {
+      if (!fotoTemporalUrl) actualizarPreviewFoto();
+    });
+
+    document.getElementById("btnGuardarConfig").addEventListener("click", () => {
+      sincronizarConfigInputs();
+      notificar("✅ Parámetros guardados");
+    });
+
+    document.getElementById("formNuevoPlato").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.platos.unshift({
+        id: generarIdUnico("plato"),
+        nombre: document.getElementById("pNombre").value.trim(),
+        precio: leerNumero(document.getElementById("pPrecio").value),
+        categoria: document.getElementById("pCategoria").value,
+        imagen: document.getElementById("pEmoji").value.trim() || "🍽️",
+        imagenUrl: fotoTemporalUrl,
+        etiqueta: document.getElementById("pEtiqueta").value.trim(),
+        descripcion: document.getElementById("pDesc").value.trim(),
+        agotado: false
+      });
+      guardarDB(db);
+      fotoTemporalUrl = "";
+      document.getElementById("pFotoFile").value = "";
+      e.target.reset();
+      document.getElementById("pEmoji").value = "🍽️";
+      renderAdmin();
+      notificar("🍽️ Plato añadido");
+    });
+
+    document.getElementById("formNuevoExtra").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.extras.push({
+        id: generarIdUnico("ext"),
+        nombre: document.getElementById("eNombre").value.trim(),
+        tipo: document.getElementById("eTipo").value,
+        precio: leerNumero(document.getElementById("ePrecio").value),
+        agotado: false
+      });
+      guardarDB(db);
+      e.target.reset();
+      renderAdmin();
+      notificar("🧀 Extra añadido");
+    });
+
+    window.toggleStockPlato = function(id) {
+      const plato = db.platos.find(p => String(p.id) === String(id));
+      if (plato) { plato.agotado = !plato.agotado; guardarDB(db); renderAdmin(); }
+    };
+
+    window.eliminarPlato = function(id) {
+      db.platos = db.platos.filter(p => String(p.id) !== String(id));
+      guardarDB(db);
+      renderAdmin();
+    };
+
+    window.toggleStockExtra = function(id) {
+      const extra = db.extras.find(e => String(e.id) === String(id));
+      if (extra) { extra.agotado = !extra.agotado; guardarDB(db); renderAdmin(); }
+    };
+
+    window.eliminarExtra = function(id) {
+      db.extras = db.extras.filter(e => String(e.id) !== String(id));
+      guardarDB(db);
+      renderAdmin();
+    };
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      db = JSON.parse(JSON.stringify(DATOS_INICIALES));
+      guardarDB(db);
+      renderAdmin();
+      notificar("↺ Datos restaurados");
+    });
+
+    document.getElementById("btnVerCliente").addEventListener("click", () => {
+      sincronizarConfigInputs();
+      guardarDB(db);
+      const jsonStr = JSON.stringify(db);
+      const base64Data = encodeURIComponent(btoa(unescape(encodeURIComponent(jsonStr))));
+      if (base64Data.length < 18000) {
+        window.open(`menu-restaurante.html?data=${base64Data}`, "_blank");
+      } else {
+        window.open(`menu-restaurante.html?v=${Date.now()}`, "_blank");
+      }
+    });
+
+    renderAdmin();
+  </script>
+</body>
+</html>
