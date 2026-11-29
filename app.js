@@ -83,8 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(14, 165, 233, ${this.opacity})`;
-ctx.shadowBlur = 10;
-ctx.shadowColor = '#0EA5E9';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#0EA5E9';
                 ctx.fill();
             }
         }
@@ -177,7 +177,6 @@ ctx.shadowColor = '#0EA5E9';
 
             const formData = new FormData(formContacto);
 
-            // Adjuntar también los checkboxes del cotizador si el usuario marcó alguno
             checkboxesServicios.forEach((cb) => {
                 if (cb.checked) {
                     formData.append('servicios[]', cb.value);
@@ -185,8 +184,8 @@ ctx.shadowColor = '#0EA5E9';
             });
 
             const esModoClaro = document.body.classList.contains('light-mode');
-            const colorFondo = esModoClaro ? '#ffffff' : '#161b22';
-            const colorTexto = esModoClaro ? '#111827' : '#ffffff';
+            const colorFondo = esModoClaro ? '#FFFFFF' : '#16223F';
+            const colorTexto = esModoClaro ? '#1E293B' : '#F8FAFC';
 
             try {
                 const respuesta = await fetch(formContacto.action, {
@@ -235,4 +234,65 @@ ctx.shadowColor = '#0EA5E9';
             }
         });
     }
+
+    /* ==========================================
+       7. LOGIN Y REGISTRO DE CUENTA -> PHP
+       ========================================== */
+    function configurarAuthForm(formId, esLogin) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const esModoClaro = document.body.classList.contains('light-mode');
+            const colorFondo = esModoClaro ? '#FFFFFF' : '#16223F';
+            const colorTexto = esModoClaro ? '#1E293B' : '#F8FAFC';
+
+            try {
+                const respuesta = await fetch(form.action, {
+                    method: form.method || 'POST',
+                    body: new FormData(form),
+                });
+
+                const data = await respuesta.json();
+
+                if (respuesta.ok && data.ok) {
+                    Swal.fire({
+                        title: esLogin ? '¡Bienvenido!' : '¡Cuenta Creada!',
+                        text: data.mensaje,
+                        icon: 'success',
+                        confirmButtonText: 'Continuar',
+                        confirmButtonColor: '#0EA5E9',
+                        background: colorFondo,
+                        color: colorTexto,
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: '¡Atención!',
+                        text: data.mensaje || 'No se pudo completar la operación.',
+                        icon: 'error',
+                        confirmButtonColor: '#0EA5E9',
+                        background: colorFondo,
+                        color: colorTexto,
+                    });
+                }
+            } catch (error) {
+                console.error('Error de autenticación:', error);
+                Swal.fire({
+                    title: 'Error de conexión',
+                    text: 'No se pudo comunicar con el servidor.',
+                    icon: 'error',
+                    confirmButtonColor: '#0EA5E9',
+                    background: colorFondo,
+                    color: colorTexto,
+                });
+            }
+        });
+    }
+
+    configurarAuthForm('form-login', true);
+    configurarAuthForm('form-registro', false);
 });

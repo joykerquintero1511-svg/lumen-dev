@@ -1,11 +1,10 @@
 <?php
-// config.php - Configuración y conexión MySQL para lumendev.one
+// config.php - Configuración, conexión MySQL, sesiones y roles para lumendev.one
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Token CSRF para proteger el formulario de contacto
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
@@ -17,9 +16,6 @@ define('DB_USER', 'smsinhbchf_lumendev828');
 define('DB_PASS', 'Pcgamer64$2006');
 define('DB_CHARSET', 'utf8mb4');
 
-/**
- * Obtiene la conexión PDO y asegura que la tabla exista
- */
 function obtenerConexionPDO(): PDO
 {
     static $pdo = null;
@@ -34,8 +30,8 @@ function obtenerConexionPDO(): PDO
 
         $pdo = new PDO($dsn, DB_USER, DB_PASS, $opciones);
 
-        // Crear tabla de contactos y cotizaciones si aún no existe
-        $sqlTabla = "
+        // Tabla de mensajes y cotizaciones
+        $pdo->exec("
             CREATE TABLE IF NOT EXISTS mensajes_contacto (
                 id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 nombre VARCHAR(150) NOT NULL,
@@ -47,14 +43,57 @@ function obtenerConexionPDO(): PDO
                 ip_origen VARCHAR(45) NULL,
                 fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-        ";
-        $pdo->exec($sqlTabla);
+        ");
+
+        // Tabla de usuarios con soporte para roles y acceso PRO
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(150) NOT NULL,
+                email VARCHAR(180) NOT NULL UNIQUE,
+                password_hash VARCHAR(255) NOT NULL,
+                rol ENUM('usuario', 'pro', 'admin') NOT NULL DEFAULT 'usuario',
+                acceso_pro TINYINT(1) NOT NULL DEFAULT 0,
+                activo TINYINT(1) NOT NULL DEFAULT 1,
+                fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        ");
     }
 
     return $pdo;
 }
 
-// Catálogo de servicios del cotizador (fuente única en el servidor)
+function usuarioActual(): ?array
+{
+    if (empty($_SESSION['usuario_id'])) {
+        return null;
+    }
+
+    return [
+        'id'         => (int) $_SESSION['usuario_id'],
+        'nombre'     => $_SESSION['usuario_nombre'] ?? '',
+        'email'      => $_SESSION['usuario_email'] ?? '',
+        'rol'        => $_SESSION['usuario_rol'] ?? 'usuario',
+        'acceso_pro' => (int) ($_SESSION['usuario_pro'] ?? 0),
+    ];
+}
+
+function esAdmin(): bool
+{
+    $u = usuarioActual();
+    return $u !== null && $u['rol'] === 'admin';
+}
+
+function tieneAccesoPro(): bool
+{
+    $u = usuarioActual();
+    if ($u === null) {
+        return false;
+    }
+    return ($u['rol'] === 'admin' || $u['rol'] === 'pro' || (int) $u['acceso_pro'] === 1);
+}
+
+// Catálogo de servicios del cotizador
 $serviciosCotizador = [
     [
         'id'      => 'landing_page',
@@ -82,7 +121,6 @@ $serviciosCotizador = [
     ],
 ];
 
-// Canales de contacto de LumenDev
 $canalesContacto = [
     'correo_destino' => 'contacto@lumendev.one',
     'whatsapp_url'   => 'https://wa.me/584125438885?text=Hola%20LumenDev,%20quisiera%20cotizar%20un%20proyecto%20para%20mi%20empresa%20',
