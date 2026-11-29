@@ -41,11 +41,11 @@ $tieneProActual = tieneAccesoPro();
             <img src="imagenes/LogoLumenDevblanco.png" alt="Logo LumenDev" class="logo">
             <span class="brand-text">LUMEN <strong>DEV</strong></span>
         </div>
-
-        <nav class="navbar">
+<nav class="navbar">
             <a href="#inicio">Inicio</a>
             <a href="#portafolio">Portafolio</a>
             <a href="#servicios">Servicios</a>
+            <a href="qr-generator.php">Generador QR</a> 
             <a href="#sobre-mi">Nosotros</a>
             <a href="#cuenta-acceso">Acceso PRO</a>
             <a href="#contacto">Contacto</a>
