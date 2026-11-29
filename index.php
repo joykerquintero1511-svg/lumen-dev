@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/config.php';
+
+$usuarioActual = usuarioActual();
+$esAdminActual = esAdmin();
+$tieneProActual = tieneAccesoPro();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -43,7 +47,14 @@ require_once __DIR__ . '/config.php';
             <a href="#portafolio">Portafolio</a>
             <a href="#servicios">Servicios</a>
             <a href="#sobre-mi">Nosotros</a>
+            <a href="#cuenta-acceso">Acceso PRO</a>
             <a href="#contacto">Contacto</a>
+            <?php if ($esAdminActual): ?>
+                <a href="panel_admin.php">Panel Admin</a>
+            <?php endif; ?>
+            <?php if ($usuarioActual !== null): ?>
+                <a href="logout.php">Salir</a>
+            <?php endif; ?>
             <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
         </nav>
 
@@ -67,7 +78,7 @@ require_once __DIR__ . '/config.php';
         <h2 class="section-title">Por<span>tafolio</span></h2>
 
         <div class="portafolio-grid">
-            <a href="../sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="portafolio-item reveal">
+            <a href="sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="portafolio-item reveal">
                 <img src="imagenes/identidad.gif" alt="Demo de Restaurante">
                 <div class="overlay">
                     <h3>Demo de Restaurante</h3>
@@ -127,10 +138,10 @@ require_once __DIR__ . '/config.php';
             <div class="opciones-servicios">
                 <?php foreach ($serviciosCotizador as $servicio): ?>
                     <?php
-                        $idHtml    = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
+                        $idHtml     = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
                         $nombreHtml = htmlspecialchars($servicio['nombre'], ENT_QUOTES, 'UTF-8');
-                        $precio    = (float) $servicio['precio'];
-                        $evaluar   = !empty($servicio['evaluar']);
+                        $precio     = (float) $servicio['precio'];
+                        $evaluar    = !empty($servicio['evaluar']);
 
                         if ($evaluar) {
                             $etiqueta = $nombreHtml . ' (Previa evaluación)';
@@ -255,6 +266,87 @@ require_once __DIR__ . '/config.php';
                 </div>
             </div>
         </div>
+    </section>
+
+    <!-- SECCIÓN CUENTA, LOGIN, REGISTRO Y ACCESO PRO -->
+    <section id="cuenta-acceso" class="servicios">
+        <h2 class="section-title">Cuenta y <span>Acceso PRO</span></h2>
+
+        <?php if ($usuarioActual !== null): ?>
+            <div class="cotizador-container" style="max-width: 760px;">
+                <h3>👋 Hola, <?= htmlspecialchars($usuarioActual['nombre'], ENT_QUOTES, 'UTF-8') ?></h3>
+                <p>
+                    Correo: <strong><?= htmlspecialchars($usuarioActual['email'], ENT_QUOTES, 'UTF-8') ?></strong> |
+                    Rol: <strong><?= htmlspecialchars(strtoupper($usuarioActual['rol']), ENT_QUOTES, 'UTF-8') ?></strong> |
+                    Estado PRO: <strong><?= $tieneProActual ? 'ACTIVO' : 'ESTÁNDAR' ?></strong>
+                </p>
+
+                <div class="servicios-grid" style="margin-top: 20px;">
+                    <div class="servicio-card">
+                        <h3>⚡ Módulos PRO</h3>
+                        <?php if ($tieneProActual): ?>
+                            <p>Tienes acceso PRO habilitado para los sistemas integrados de LumenDev.</p>
+                            <div style="margin-top: 15px;">
+                                <a href="sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin: 0;">Abrir Sistema</a>
+                            </div>
+                        <?php else: ?>
+                            <p>Tu cuenta está en modo estándar. Solicita la activación del Acceso PRO para desbloquear módulos avanzados.</p>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($esAdminActual): ?>
+                        <div class="servicio-card">
+                            <h3>🛡️ Gestión de Administración</h3>
+                            <p>Revisa mensajes, cotizaciones guardadas en MySQL y administra roles o accesos PRO de usuarios.</p>
+                            <div style="margin-top: 15px;">
+                                <a href="panel_admin.php" class="btn btn-secondary" style="margin: 0;">Ir al Panel Admin</a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="contacto-container">
+                <form id="form-login" class="contacto-form" action="login.php" method="POST">
+                    <h3 style="color: var(--accent-cyan); margin-bottom: 18px;">Iniciar Sesión</h3>
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+                    <div class="form-group">
+                        <label for="login-email">Correo Electrónico</label>
+                        <input type="email" id="login-email" name="email" placeholder="tu@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Contraseña</label>
+                        <input type="password" id="login-password" name="password" placeholder="Tu contraseña" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Entrar a mi Cuenta</button>
+                </form>
+
+                <form id="form-registro" class="contacto-form" action="registrar.php" method="POST">
+                    <h3 style="color: var(--accent-cyan); margin-bottom: 18px;">Crear Cuenta</h3>
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+                    <div class="form-group">
+                        <label for="reg-nombre">Nombre o Empresa</label>
+                        <input type="text" id="reg-nombre" name="nombre" placeholder="Tu nombre o empresa" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Correo Electrónico</label>
+                        <input type="email" id="reg-email" name="email" placeholder="tu@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-password">Contraseña (mín. 6 caracteres)</label>
+                        <input type="password" id="reg-password" name="password" minlength="6" placeholder="Crea una contraseña" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary btn-block">Registrarme</button>
+                </form>
+            </div>
+        <?php endif; ?>
     </section>
 
     <!-- SECCIÓN CONTACTO -->
