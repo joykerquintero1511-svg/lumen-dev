@@ -77,6 +77,7 @@ $lumenWhatsApp = "584120000000";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Códigos QR Gratis | LumenDev</title>
+    <link rel="icon" href="imagenes/LogoLumenDev.png" type="image/x-icon">
     <style>
         /* Variables aisladas para que no choquen con el CSS principal al integrarse */
         :root {
