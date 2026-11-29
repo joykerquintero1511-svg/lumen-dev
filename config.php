@@ -1,5 +1,5 @@
 <?php
-// config.php - Configuración, conexión MySQL, sesiones y roles para lumendev.one
+// config.php - Conexión MySQL y gestión de sesión para lumendev.one
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -9,7 +9,6 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Credenciales MySQL en Spaceship
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'smsinhbchf_lumendev');
 define('DB_USER', 'smsinhbchf_lumendev828');
@@ -29,35 +28,6 @@ function obtenerConexionPDO(): PDO
         ];
 
         $pdo = new PDO($dsn, DB_USER, DB_PASS, $opciones);
-
-        // Tabla de mensajes y cotizaciones
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS mensajes_contacto (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                nombre VARCHAR(150) NOT NULL,
-                email VARCHAR(180) NOT NULL,
-                mensaje TEXT NOT NULL,
-                servicios_seleccionados TEXT NULL,
-                total_estimado DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-                requiere_evaluacion TINYINT(1) NOT NULL DEFAULT 0,
-                ip_origen VARCHAR(45) NULL,
-                fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-        ");
-
-        // Tabla de usuarios con soporte para roles y acceso PRO
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS usuarios (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                nombre VARCHAR(150) NOT NULL,
-                email VARCHAR(180) NOT NULL UNIQUE,
-                password_hash VARCHAR(255) NOT NULL,
-                rol ENUM('usuario', 'pro', 'admin') NOT NULL DEFAULT 'usuario',
-                acceso_pro TINYINT(1) NOT NULL DEFAULT 0,
-                activo TINYINT(1) NOT NULL DEFAULT 1,
-                fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-        ");
     }
 
     return $pdo;
@@ -93,7 +63,6 @@ function tieneAccesoPro(): bool
     return ($u['rol'] === 'admin' || $u['rol'] === 'pro' || (int) $u['acceso_pro'] === 1);
 }
 
-// Catálogo de servicios del cotizador
 $serviciosCotizador = [
     [
         'id'      => 'landing_page',

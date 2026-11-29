@@ -1,5 +1,5 @@
 <?php
-// registrar.php - Registro de nuevas cuentas en MySQL
+// registrar.php - Registro de cuenta y guardado en MySQL
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config.php';
 
@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $token = $_POST['csrf_token'] ?? '';
 if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'mensaje' => 'Token CSRF inválido. Recarga la página.']);
+    echo json_encode(['ok' => false, 'mensaje' => 'Token de seguridad inválido. Recarga la página.']);
     exit;
 }
 
@@ -45,23 +45,22 @@ try {
     $stmtCheck->execute([':email' => $email]);
     if ($stmtCheck->fetch()) {
         http_response_code(409);
-        echo json_encode(['ok' => false, 'mensaje' => 'Ya existe una cuenta registrada con ese correo.']);
+        echo json_encode(['ok' => false, 'mensaje' => 'Ese correo ya está registrado.']);
         exit;
     }
 
-    // Si es el primer usuario de toda la tabla, le damos rol admin automáticamente para que puedas entrar de inmediato;
-    // los siguientes se registran como 'usuario' estándar.
+    // El primer usuario registrado recibe rol 'admin' automáticamente; los demás inician como 'usuario'
     $totalUsuarios = (int) $pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn();
     $rolInicial = ($totalUsuarios === 0) ? 'admin' : 'usuario';
     $proInicial = ($rolInicial === 'admin') ? 1 : 0;
 
     $hash = password_hash($password, PASSWORD_DEFAULT);
 
-    $stmtInsert = $pdo->prepare('
+    $stmt = $pdo->prepare('
         INSERT INTO usuarios (nombre, email, password_hash, rol, acceso_pro, activo)
         VALUES (:nombre, :email, :hash, :rol, :pro, 1)
     ');
-    $stmtInsert->execute([
+    $stmt->execute([
         ':nombre' => $nombre,
         ':email'  => $email,
         ':hash'   => $hash,
@@ -80,11 +79,11 @@ try {
 
     echo json_encode([
         'ok'         => true,
-        'mensaje'    => 'Cuenta creada correctamente. Bienvenido a LumenDev.',
+        'mensaje'    => 'Cuenta creada y guardada en la base de datos.',
         'rol'        => $rolInicial,
         'acceso_pro' => $proInicial,
     ]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'mensaje' => 'Error al registrar la cuenta en la base de datos.']);
+    echo json_encode(['ok' => false, 'mensaje' => 'Error al guardar la cuenta en MySQL.']);
 }
