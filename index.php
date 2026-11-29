@@ -220,10 +220,6 @@ $tieneProActual = tieneAccesoPro();
                     </div>
                 </div>
             </div>
-
-            <div class="timeline-end reveal">
-                <img src="imagenes/LogoLumenDev.png" alt="Logo LumenDev" class="proceso-logo">
-            </div>
         </div>
     </section>
 
