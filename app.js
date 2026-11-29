@@ -82,9 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(16, 185, 129, ${this.opacity})`;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#10B981';
+                ctx.fillStyle = `rgba(14, 165, 233, ${this.opacity})`;
+ctx.shadowBlur = 10;
+ctx.shadowColor = '#0EA5E9';
                 ctx.fill();
             }
         }
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         text: data.mensaje,
                         icon: 'success',
                         confirmButtonText: '¡Genial!',
-                        confirmButtonColor: '#00ffcc',
+                        confirmButtonColor: '#0EA5E9',
                         background: colorFondo,
                         color: colorTexto,
                     }).then(() => {
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         title: '¡Ups!',
                         text: data.mensaje || 'Hubo un problema al enviar el mensaje. Intenta de nuevo.',
                         icon: 'error',
-                        confirmButtonColor: '#00ffcc',
+                        confirmButtonColor: '#0EA5E9',
                         background: colorFondo,
                         color: colorTexto,
                     });
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     title: 'Error de conexión',
                     text: 'No se pudo comunicar con el servidor PHP.',
                     icon: 'error',
-                    confirmButtonColor: '#00ffcc',
+                    confirmButtonColor: '#0EA5E9',
                     background: colorFondo,
                     color: colorTexto,
                 });

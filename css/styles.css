@@ -480,99 +480,62 @@ body {
     color: #94a3b8;
 }
 
-/* --- FOOTER --- */
-.footer {
-    padding: 30px 5%;
-    background-color: #090d16;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    text-align: center;
+/* --- VARIABLES Y RESETEO BÁSICO --- */
+:root {
+    /* Marca */
+    --primary-navy: #0F294A;
+    --accent-cyan: #0EA5E9;
+    --hover-blue: #1D4ED8;
+    --hover-navy-alt: #1E3A8A;
+    --soft-cyan: #E0F2FE;
+
+    /* Superficies y textos - Modo Oscuro (por defecto) */
+    --bg-color: #0B132B;
+    --bg-dark: #0B132B;
+    --card-bg: #16223F;
+    --surface-secondary: #16223F;
+    --nav-bg: rgba(11, 19, 43, 0.92);
+    --text-color: #F8FAFC;
+    --text-light: #F8FAFC;
+    --text-muted: #94A3B8;
+    --nav-link-color: #E2E8F0;
+    --border-color: #263554;
+    --accent-color: #0EA5E9;
+    --accent-hover: #1D4ED8;
 }
 
-.footer strong span {
-    color: var(--accent-color);
+/* Tema Claro (cuando body tiene la clase 'light-mode') */
+body.light-mode {
+    --bg-color: #F8FAFC;
+    --bg-dark: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --surface-secondary: #F1F5F9;
+    --nav-bg: rgba(248, 250, 252, 0.95);
+    --text-color: #1E293B;
+    --text-light: #1E293B;
+    --text-muted: #475569;
+    --nav-link-color: #1E293B;
+    --border-color: #CBD5E1;
 }
 
-.footer-sub {
-    font-size: 0.85rem;
-    color: #64748b;
-    margin-top: 5px;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+    scroll-behavior: smooth;
 }
 
-/* ======================================================
-   📱 DISEÑO RESPONSIVO (TELÉFONOS Y TABLETS)
-   ====================================================== */
-
-@media (max-width: 768px) {
-    /* --- 1. HEADER Y NAVEGACIÓN --- */
-    .header {
-        grid-template-columns: 1fr; /* Cambiamos a 1 sola columna */
-        justify-items: center; /* Centramos el logo y la marca */
-        padding: 15px 10px;
-        gap: 15px; /* Espacio entre el logo y el menú */
-    }
-
-    .logo-container {
-        justify-content: center;
-    }
-
-    .navbar {
-        flex-wrap: wrap; /* Si el menú no cabe, los enlaces pasan abajo ordenadamente */
-        gap: 15px;
-    }
-
-    .navbar a {
-        font-size: 0.85rem; /* Achicamos un poco la letra del menú */
-    }
-
-    /* --- 2. SECCIÓN HERO (INICIO) --- */
-    .hero {
-        padding-top: 140px; /* Damos más espacio porque el menú ahora ocupa 2 líneas */
-    }
-
-    .hero-content h1 {
-        font-size: 2.5rem; /* Reducimos el título para que no se desborde del teléfono */
-    }
-
-    .hero-content p {
-        font-size: 1rem;
-    }
-
-    /* Hacemos que los botones ocupen el ancho de la pantalla */
-    .btn {
-        display: block;
-        margin: 10px auto;
-        width: 80%;
-    }
-
-    /* --- 3. AJUSTES DE ESPACIADO GENERAL --- */
-    /* En móviles no queremos tanto espacio vacío, reducimos de 100px a 60px */
-    .portafolio, .servicios, .sobre-mi {
-        padding: 60px 5%; 
-    }
-
-    .section-title {
-        font-size: 2rem;
-        margin-bottom: 30px;
-    }
-
-    /* --- 4. CUADRÍCULAS (GRIDS) --- */
-    /* Forzamos a que el portafolio y los servicios se vean en 1 sola columna (uno debajo de otro) para mejor lectura */
-    .portafolio-grid, .servicios-grid {
-        grid-template-columns: 1fr; 
-    }
-
-    /* Ajuste de contacto en móvil */
-    .contacto-container {
-        grid-template-columns: 1fr;
-        gap: 30px;
-    }
-
-    /* Nota: La cuadrícula de Habilidades (skills-grid) NO la tocamos aquí 
-       porque gracias a tu 'minmax(120px)' se adaptará sola a 2 o 3 columnas 
-       perfectamente en teléfonos. ¡Pura magia CSS! */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: hidden;
+    transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-/* --- FONDO DE PARTÍCULAS NEÓN --- */
+/* --- CANVAS DE PARTÍCULAS --- */
 #neonCanvas {
     position: fixed;
     top: 0;
@@ -580,71 +543,525 @@ body {
     width: 100vw;
     height: 100vh;
     z-index: -1;
-    pointer-events: none; /* Evita que el fondo bloquee los clics */
-}
-
-/* --- SCROLL REVEAL (Aparición Suave) --- */
-.reveal {
-    opacity: 0;
-    transform: translateY(50px);
-    transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); /* Curva suave y fluida */
-}
-
-.reveal.active {
+    pointer-events: none;
+    background-color: var(--bg-color);
     opacity: 1;
-    transform: translateY(0);
+    transition: opacity 0.8s ease, background-color 0.4s ease;
 }
 
-/* --- PREPARACIÓN PARA 3D TILT --- */
-.portafolio-grid, .servicios-grid {
-    perspective: 1000px; /* Profundidad del efecto 3D */
+body.light-mode #neonCanvas {
+    opacity: 0;
+    pointer-events: none;
 }
 
-/* Asegura que la transición de vuelta a la normalidad sea fluida */
-.servicio-card, .portafolio-item {
+/* --- HEADER Y NAVEGACIÓN --- */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 15px 5%;
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 1000;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    height: 45px;
+    width: auto;
+}
+
+.brand-text {
+    color: var(--text-color);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.brand-text strong {
+    color: var(--accent-cyan);
+    font-weight: 700;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+}
+
+.navbar a {
+    color: var(--nav-link-color);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.3s ease;
+}
+
+.navbar a:hover {
+    color: var(--accent-cyan);
+}
+
+.theme-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.theme-btn:hover {
+    transform: scale(1.08);
+    border-color: var(--accent-cyan);
+}
+
+/* --- SECCIÓN HERO --- */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 20px 40px;
+    background-image: linear-gradient(to top, rgba(11, 19, 43, 0.92), rgba(11, 19, 43, 0.85)), url('../imagenes/fondoprg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.hero-content h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+    animation: slideDownFade 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.highlight {
+    color: var(--accent-cyan);
+    display: inline-block;
+    animation: cyanPulse 2.5s infinite alternate;
+}
+
+@keyframes cyanPulse {
+    0% {
+        text-shadow: 0 0 6px rgba(14, 165, 233, 0.25);
+    }
+    100% {
+        text-shadow: 0 0 16px rgba(14, 165, 233, 0.65),
+                     0 0 28px rgba(14, 165, 233, 0.35);
+    }
+}
+
+@keyframes slideDownFade {
+    0% {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-content p {
+    font-size: 1.2rem;
+    margin-bottom: 24px;
+    color: #CBD5E1;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- BOTONES --- */
+.btn {
+    padding: 12px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-block;
+    margin: 0 10px;
+}
+
+.btn-primary {
+    background-color: var(--accent-cyan);
+    color: #FFFFFF;
+    border: 1.5px solid var(--accent-cyan);
+}
+
+.btn-primary:hover {
+    background-color: var(--hover-blue);
+    border-color: var(--hover-blue);
+    transform: translateY(-3px);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: #F8FAFC;
+    border: 1.5px solid #94A3B8;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(14, 165, 233, 0.14);
+    border-color: var(--accent-cyan);
+    color: #FFFFFF;
+    transform: translateY(-3px);
+}
+
+/* --- SECCIONES GENERALES --- */
+.portafolio,
+.servicios,
+.sobre-mi,
+.contacto,
+.footer {
+    background-color: transparent;
+}
+
+.portafolio,
+.servicios,
+.sobre-mi,
+.contacto {
+    padding: 100px 5%;
+}
+
+.portafolio {
+    text-align: center;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    margin-bottom: 50px;
+    text-align: center;
+    color: var(--text-color);
+    text-shadow: 0 0 12px rgba(14, 165, 233, 0.3);
+}
+
+.section-title span {
+    color: var(--accent-cyan);
+}
+
+/* --- PORTAFOLIO --- */
+.portafolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    perspective: 1000px;
+}
+
+.portafolio-item {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(11, 19, 43, 0.25);
+    aspect-ratio: 4 / 3;
+    cursor: pointer;
+    text-decoration: none;
+    color: #FFFFFF;
     transition: transform 0.4s ease, border-color 0.3s ease;
     transform-style: preserve-3d;
     will-change: transform;
 }
 
-/* 1. Asegurar que el Canvas esté en el fondo y sea visible */
-#neonCanvas {
-    position: fixed; /* Fijo en la pantalla */
-    top: 0;
+.portafolio-item img,
+.portafolio-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.portafolio-item iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%) scale(1.35);
+    pointer-events: none;
+    border: none;
+}
+
+.overlay {
+    position: absolute;
+    bottom: -100%;
     left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: -1; /* Detrás de todo el contenido */
-    pointer-events: none; /* No interfiere con clics */
-    background-color: #050509; /* Color de fondo muy oscuro aquí, si quieres */
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, rgba(15, 41, 74, 0.94), rgba(14, 165, 233, 0.25), transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    transition: bottom 0.4s ease;
 }
 
-/* 2. IMPORTANTE: Quitar fondos sólidos a las secciones */
-/* Revisa tu CSS y asegúrate de que .portafolio, .servicios, .sobre-mi, etc.,
-   NO tengan un background-color sólido. Cámbialos a transparent. */
-
-.portafolio, .servicios, .sobre-mi, .contacto, footer {
-    background-color: transparent !important; /* Volvemos transparentes las secciones */
+.overlay h3 {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    color: #FFFFFF;
 }
 
-/* El fondo principal de la web lo definimos solo en el body o en el canvas */
-body {
-    background-color: #050509; /* Un azul/negro muy oscuro de base */
-    margin: 0;
-    overflow-x: hidden;
+.overlay p {
+    font-size: 1rem;
+    font-weight: 300;
+    color: #E0F2FE;
 }
 
-/* Estilos para iconos de marca */
+.portafolio-item:hover {
+    border-color: var(--accent-cyan);
+}
+
+.portafolio-item:hover .overlay {
+    bottom: 0;
+}
+
+.portafolio-item:hover img,
+.portafolio-item:hover video {
+    transform: scale(1.1);
+}
+
+/* --- SERVICIOS --- */
+.servicios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+    perspective: 1000px;
+}
+
+.servicio-card {
+    background-color: var(--card-bg);
+    padding: 40px 30px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: transform 0.4s ease, border-color 0.3s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.servicio-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent-cyan);
+}
+
+.servicio-card h3 {
+    color: var(--accent-cyan);
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+
+.servicio-card p {
+    color: var(--text-muted);
+}
+
+body.light-mode .servicio-card p {
+    color: var(--text-muted);
+}
+
+/* --- SOBRE MÍ / NOSOTROS --- */
+.sobre-mi-contenido {
+    max-width: 90%;
+    margin: 0 auto;
+    text-align: justify;
+}
+
+.perfil-texto p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+body.light-mode .perfil-texto p {
+    color: var(--text-color);
+}
+
+.skills-grid {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.skill-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+}
+
+.skill-card img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    transition: transform 0.4s ease;
+    filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.skill-card span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+body.light-mode .skill-card span {
+    color: var(--text-color);
+}
+
+.skill-card:hover {
+    transform: translateY(-10px);
+    background-color: var(--soft-cyan);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 15px 30px rgba(14, 165, 233, 0.2);
+}
+
+body:not(.light-mode) .skill-card:hover {
+    background-color: rgba(14, 165, 233, 0.14);
+}
+
+.skill-card:hover img {
+    transform: scale(1.15) rotate(5deg);
+}
+
+.skill-card:hover span {
+    color: var(--accent-cyan);
+}
+
+/* --- SECCIÓN CONTACTO --- */
+.contacto-sub {
+    text-align: center;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-size: 1.1rem;
+}
+
+body.light-mode .contacto-sub {
+    color: var(--text-muted);
+}
+
+.contacto-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: start;
+}
+
+.contacto-form {
+    background-color: var(--card-bg);
+    padding: 35px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(5px);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    background-color: var(--surface-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+body.light-mode .form-group input,
+body.light-mode .form-group textarea {
+    background-color: #F8FAFC;
+    color: #1E293B;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--accent-cyan);
+}
+
+.btn-block {
+    width: 100%;
+    margin: 10px 0 0 0;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.contacto-info h3 {
+    color: var(--accent-cyan);
+    margin-bottom: 25px;
+    font-size: 1.4rem;
+}
+
+.info-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background-color: var(--card-bg);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    color: var(--text-color);
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateX(8px);
+    border-color: var(--accent-cyan);
+    background-color: rgba(14, 165, 233, 0.1);
+}
+
 .info-icon {
     font-size: 1.8rem;
-    margin-right: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: color 0.3s ease, transform 0.3s ease;
 }
 
-/* Colores representativos */
 .whatsapp-icon {
     color: #25D366;
 }
@@ -654,145 +1071,105 @@ body {
 }
 
 .tiktok-icon {
-    color: #00F2FE; /* Tono cian distintivo de TikTok */
+    color: #0EA5E9;
 }
 
-/* Efecto Hover opcional */
 .info-card:hover .info-icon {
     transform: scale(1.15);
 }
 
-.portafolio-item {
-    position: relative;
-    overflow: hidden;
+.info-card h4 {
+    font-size: 1.1rem;
+    margin-bottom: 3px;
 }
 
-.portafolio-item iframe {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    transform: translate(-50%, -50%) scale(1.35); /* El scale ayuda a eliminar los bordes negros de YouTube si los hay */
-    pointer-events: none;
-    border: none;
+.info-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
 }
 
-/* --- ANIMACIONES DE SCROLL --- */
+/* --- FOOTER --- */
+.footer {
+    padding: 30px 5%;
+    background-color: var(--primary-navy);
+    color: #F8FAFC;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+}
 
-/* Estado inicial: oculto y desplazado 50px hacia abajo */
+body.light-mode .footer {
+    background-color: #F1F5F9;
+    color: #1E293B;
+}
+
+.footer strong span {
+    color: var(--accent-cyan);
+}
+
+.footer-sub {
+    font-size: 0.85rem;
+    color: #94A3B8;
+    margin-top: 5px;
+}
+
+body.light-mode .footer-sub {
+    color: #475569;
+}
+
+/* --- SCROLL REVEAL --- */
 .reveal {
     opacity: 0;
     transform: translateY(50px);
-    transition: all 0.8s ease-in-out;
+    transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
 }
 
-/* Estado final: visible y en su posición original */
 .reveal.active {
     opacity: 1;
     transform: translateY(0);
 }
 
-/* --- VARIABLES DE TEMA --- */
-/* Tema Oscuro por defecto (Tu diseño actual) */
-:root {
-    --bg-color: #0d1117; /* Reemplaza por tu color de fondo oscuro exacto */
-    --text-color: #ffffff;
-    --nav-bg: #161b22; /* Color de tu menú */
-    --card-bg: #21262d; /* Color de fondo de tus tarjetas */
-}
-
-/* Tema Claro (Cuando el body tenga la clase 'light-mode') */
-body.light-mode {
-    --bg-color: #f3f4f6;
-    --text-color: #050506;
-    --nav-bg: #ffffff;
-    --card-bg: #ffffff;
-    .perfil-texto p {
-        color: var(--text-color);
-    } 
-    .contacto-sub {
-        color: var(--text-color);
-    }
-    .section-title {
-        box-shadow: #000 0px 2px 10px;
-    }
-}
-
-/* Aplicamos las variables a la estructura base con una transición suave */
-body {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    transition: background-color 0.4s ease, color 0.4s ease;
-}
-
-/* Estilo básico para el botón que acabamos de crear */
-.theme-btn {
-    background: transparent;
-    border: none;
-    font-size: 1rem;
-    cursor: pointer;
-    margin-left: 15px;
-    transition: transform 0.3s ease;
-}
-
-.theme-btn:hover {
-    transform: scale(1.1);
-}
-
-/* Cuando el modo claro está activo, ocultamos el canvas suavemente */
-body.light-mode #neonCanvas {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 3s ease;
-}
-
-/* Y le ponemos transición al canvas normal para que vuelva a aparecer suave al volver al modo oscuro */
-#neonCanvas {
-    transition: opacity 3s ease;
-}
-
 /* --- COTIZADOR INTERACTIVO --- */
 .cotizador-container {
-    background-color: var(--card-bg); /* Usa la variable de tus tarjetas */
+    background-color: var(--card-bg);
     padding: 30px;
     border-radius: 15px;
     margin: 40px auto;
-    max-width: 500px; /* Para que no se estire demasiado en PC */
-    border: 1px solid var(--accent-color); /* Borde verde neón */
-    box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+    max-width: 500px;
+    border: 1px solid var(--accent-cyan);
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.2);
     text-align: left;
 }
 
 .cotizador-container h3 {
     text-align: center;
     margin-bottom: 10px;
+    color: var(--text-color);
 }
 
 .cotizador-container p {
     text-align: center;
     margin-bottom: 20px;
     font-size: 0.9rem;
-    opacity: 0.8;
+    color: var(--text-muted);
 }
 
 .opciones-servicios label {
     display: block;
     margin: 15px 0;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+    color: var(--text-color);
     cursor: pointer;
     transition: transform 0.2s ease;
 }
 
 .opciones-servicios label:hover {
-    transform: translateX(5px); /* Pequeño movimiento al pasar el mouse */
+    transform: translateX(5px);
 }
 
-/* Estilo para las casillas de verificación */
 .opciones-servicios input[type="checkbox"] {
     margin-right: 12px;
-    accent-color: #00ffcc; /* Color del check adaptado a tu marca */
-    transform: scale(1.3);
+    accent-color: var(--accent-cyan);
+    transform: scale(1.25);
     cursor: pointer;
 }
 
@@ -800,18 +1177,13 @@ body.light-mode #neonCanvas {
     margin-top: 30px;
     font-size: 1.5rem;
     font-weight: bold;
-    color: var(--accent-color);
+    color: var(--accent-cyan);
     text-align: center;
     padding-top: 20px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+    border-top: 1px dashed var(--border-color);
 }
 
-/* Ajuste del borde punteado en modo claro */
-body.light-mode .total-presupuesto {
-    border-top: 1px dashed rgba(0, 0, 0, 0.2);
-}
-
-/* --- SECCIÓN NUESTRO PROCESO (ESTILO CIRCUITO LUMENDEV) --- */
+/* --- SECCIÓN NUESTRO PROCESO --- */
 .proceso {
     padding: 80px 20px;
     overflow: hidden;
@@ -821,24 +1193,21 @@ body.light-mode .total-presupuesto {
     position: relative;
     max-width: 900px;
     margin: 0 auto;
-    padding-bottom: 120px; /* Deja espacio para que el logo respire al final */
+    padding-bottom: 120px;
 }
 
-/* 1. La línea de conexión continua */
 .circuit-line {
     position: absolute;
     width: 4px;
-    /* Un degradado que se desvanece sutilmente al llegar al logo */
-    background: linear-gradient(to bottom, #00ffcc 0%, #00ffcc 90%, transparent 100%);
+    background: linear-gradient(to bottom, var(--accent-cyan) 0%, var(--accent-cyan) 90%, transparent 100%);
     top: 0;
-    bottom: 50px; 
+    bottom: 50px;
     left: 50%;
     transform: translateX(-50%);
-    box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+    box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
     z-index: 0;
 }
 
-/* 2. Contenedor de cada paso */
 .timeline-item {
     padding: 20px 40px;
     position: relative;
@@ -850,54 +1219,49 @@ body.light-mode .total-presupuesto {
 .timeline-item.left { left: 0; }
 .timeline-item.right { left: 50%; }
 
-/* 3. Nodos iluminados en la línea */
 .timeline-dot {
     position: absolute;
     width: 24px;
     height: 24px;
-    background-color: var(--bg-color, #161b22);
-    border: 4px solid #00ffcc;
+    background-color: var(--card-bg);
+    border: 4px solid var(--accent-cyan);
     border-radius: 50%;
-    top: 50%; /* Centrado verticalmente con la tarjeta */
+    top: 50%;
     transform: translateY(-50%);
     z-index: 2;
-    box-shadow: 0 0 15px #00ffcc;
+    box-shadow: 0 0 15px rgba(14, 165, 233, 0.7);
     transition: all 0.3s ease;
 }
 
 .timeline-item.left .timeline-dot { right: -12px; }
 .timeline-item.right .timeline-dot { left: -12px; }
 
-/* 4. Diseño de las tarjetas (Glassmorphism) */
 .timeline-content {
     display: flex;
     align-items: center;
     gap: 20px;
     padding: 25px;
-    background: rgba(22, 27, 34, 0.7); /* Fondo semi-transparente */
-    backdrop-filter: blur(10px); /* Efecto vidrio */
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--card-bg);
     border-radius: 15px;
-    border: 1px solid rgba(0, 255, 204, 0.2);
+    border: 1px solid var(--border-color);
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .timeline-content:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 255, 204, 0.2);
-    border-color: #00ffcc;
+    box-shadow: 0 10px 30px rgba(14, 165, 233, 0.2);
+    border-color: var(--accent-cyan);
 }
 
-/* 5. Íconos y Textos */
 .icon-container {
     font-size: 2.5rem;
     min-width: 50px;
     text-align: center;
-    filter: drop-shadow(0 0 10px rgba(0, 255, 204, 0.5));
+    filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.45));
 }
 
 .text-container h3 {
-    color: #00ffcc;
+    color: var(--accent-cyan);
     margin-bottom: 8px;
     font-size: 1.2rem;
 }
@@ -905,65 +1269,131 @@ body.light-mode .total-presupuesto {
 .text-container p {
     font-size: 0.95rem;
     line-height: 1.5;
-    opacity: 0.85;
+    color: var(--text-muted);
 }
 
-/* Interacción al pasar el mouse por la tarjeta */
 .timeline-item:hover .timeline-dot {
-    background-color: #00ffcc;
-    box-shadow: 0 0 30px #00ffcc, 0 0 10px #ffffff;
+    background-color: var(--accent-cyan);
+    box-shadow: 0 0 25px rgba(14, 165, 233, 0.9);
     transform: translateY(-50%) scale(1.2);
 }
 
-/* 6. LOGO FINAL ANIMADO (CORREGIDO) */
 .timeline-end {
     position: absolute;
     bottom: 0;
     left: 50%;
-    margin-left: -55px; /* 👈 El truco: Movemos exactamente la mitad del ancho del logo (110px) */
-    width: 110px; /* Fijamos el contenedor al tamaño del logo */
+    margin-left: -55px;
+    width: 110px;
     text-align: center;
     z-index: 2;
 }
 
 .proceso-logo {
-    width: 110px; /* Tamaño de la bombilla */
+    width: 110px;
     height: auto;
-    filter: drop-shadow(0 0 20px rgba(0, 255, 204, 0.7));
-    animation: latido-neon 2s infinite alternate;
+    filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.65));
+    animation: latido-cyan 2s infinite alternate;
 }
 
-@keyframes latido-neon {
-    0% { filter: drop-shadow(0 0 10px rgba(0, 255, 204, 0.4)); transform: scale(0.95); }
-    100% { filter: drop-shadow(0 0 30px rgba(0, 255, 204, 1)); transform: scale(1.05); }
+@keyframes latido-cyan {
+    0% {
+        filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.35));
+        transform: scale(0.95);
+    }
+    100% {
+        filter: drop-shadow(0 0 26px rgba(14, 165, 233, 0.9));
+        transform: scale(1.05);
+    }
 }
 
-/* 7. ADAPTACIÓN PARA TELÉFONOS */
-@media screen and (max-width: 768px) {
-    .circuit-line { 
-        left: 35px; /* Movemos la línea a la izquierda */
+/* ======================================================
+   📱 DISEÑO RESPONSIVO (TELÉFONOS Y TABLETS)
+   ====================================================== */
+@media (max-width: 768px) {
+    .header {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 15px 10px;
+        gap: 15px;
     }
-    
-    .timeline-item { 
-        width: 100%; 
-        padding: 15px 0 15px 70px; 
+
+    .logo-container {
+        justify-content: center;
     }
-    
-    .timeline-item.left, 
-    .timeline-item.right { left: 0; }
-    
-    .timeline-item.left .timeline-dot, 
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .navbar a {
+        font-size: 0.85rem;
+    }
+
+    .hero {
+        padding-top: 140px;
+        background-attachment: scroll;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .btn {
+        display: block;
+        margin: 10px auto;
+        width: 80%;
+    }
+
+    .portafolio,
+    .servicios,
+    .sobre-mi,
+    .contacto {
+        padding: 60px 5%;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        margin-bottom: 30px;
+    }
+
+    .portafolio-grid,
+    .servicios-grid,
+    .contacto-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .circuit-line {
+        left: 35px;
+    }
+
+    .timeline-item {
+        width: 100%;
+        padding: 15px 0 15px 70px;
+    }
+
+    .timeline-item.left,
+    .timeline-item.right {
+        left: 0;
+    }
+
+    .timeline-item.left .timeline-dot,
     .timeline-item.right .timeline-dot {
-        left: 23px; /* Alineamos los puntos con la línea */
+        left: 23px;
         right: auto;
     }
-    
-    .timeline-content { 
-        flex-direction: column; 
-        text-align: center; 
+
+    .timeline-content {
+        flex-direction: column;
+        text-align: center;
     }
 
     .timeline-end {
-        left: 31px; /* Alineamos el centro del logo exactamente con la línea en móvil */
+        left: -18px;
     }
 }
