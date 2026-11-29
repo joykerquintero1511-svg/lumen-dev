@@ -37,6 +37,15 @@ require_once __DIR__ . '/config.php';
             <img src="imagenes/LogoLumenDevblanco.png" alt="Logo LumenDev" class="logo">
             <span class="brand-text">LUMEN <strong>DEV</strong></span>
         </div>
+<nav class="navbar">
+            <a href="#inicio">Inicio</a>
+            <a href="#portafolio">Portafolio</a>
+            <a href="#servicios">Servicios</a>
+            <a href="qr-generator.php">Generador QR</a> 
+            <a href="#sobre-mi">Nosotros</a>
+            <a href="#contacto">Contacto</a>
+            <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
+        </nav>
 
         <nav class="navbar">
             <a href="#inicio">Inicio</a>
