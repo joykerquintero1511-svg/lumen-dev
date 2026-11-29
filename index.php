@@ -79,7 +79,7 @@ $tieneProActual = tieneAccesoPro();
 
         <div class="portafolio-grid">
             <a href="sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="portafolio-item reveal">
-                <img src="imagenes/identidad.gif" alt="Demo de Restaurante">
+                <img src="" alt="Demo de Restaurante">
                 <div class="overlay">
                     <h3>Demo de Restaurante</h3>
                     <p>Sistema y interfaz de gestión</p>
