@@ -73,7 +73,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Códigos QR Gratis | LumenDev</title>
 
-    <!-- Hereda exactamente la hoja de estilos y fuentes de LumenDev -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="icon" href="imagenes/LogoLumenDev.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -81,7 +80,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
-        /* Estilos específicos del módulo acoplados a las variables de css/styles.css */
         .qr-page-wrapper {
             padding: 130px 5% 80px;
             max-width: 1150px;
@@ -109,7 +107,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             }
         }
 
-        /* Pestañas */
         .qr-tabs {
             display: flex;
             gap: 0.6rem;
@@ -143,7 +140,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             box-shadow: 0 0 15px rgba(0, 255, 136, 0.15);
         }
 
-        /* Inputs heredando estética del formulario de contacto */
         .qr-field {
             margin-bottom: 1.2rem;
         }
@@ -180,7 +176,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             border-color: var(--primary-color, #00ff88);
         }
 
-        /* Selectores de color */
         .qr-colors-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -212,7 +207,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             cursor: pointer;
         }
 
-        /* Puerta de Expansión (Plan Pro) */
         .qr-pro-banner {
             margin-top: 1.5rem;
             padding: 1rem 1.2rem;
@@ -238,7 +232,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             font-size: 0.82rem;
         }
 
-        /* Vista previa derecha */
         .qr-preview-panel {
             background: rgba(10, 14, 23, 0.6);
             border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
@@ -285,7 +278,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             color: var(--primary-color, #00ff88);
         }
 
-        /* Modal Plan Pro */
         .qr-modal-overlay {
             display: none;
             position: fixed;
@@ -330,7 +322,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
 <body>
     <canvas id="neonCanvas"></canvas>
 
-    <!-- MENÚ DE NAVEGACIÓN INTEGRADO CON LUMENDEV -->
     <header class="header">
         <div class="logo-container">
             <img src="imagenes/LogoLumenDevblanco.png" alt="Logo LumenDev" class="logo">
@@ -341,7 +332,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
             <a href="index.php#inicio">Inicio</a>
             <a href="index.php#portafolio">Portafolio</a>
             <a href="index.php#servicios">Servicios</a>
-            <a href="qr-generator.php" class="highlight">Generador QR</a>
             <a href="index.php#sobre-mi">Nosotros</a>
             <a href="index.php#contacto">Contacto</a>
             <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
@@ -350,7 +340,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
         <div class="header-spacer"></div>
     </header>
 
-    <!-- CONTENIDO DEL GENERADOR QR -->
     <main class="qr-page-wrapper">
         <h1 class="section-title">Generador <span>QR Gratis</span></h1>
         <p style="text-align: center; max-width: 620px; margin: 0 auto 2.5rem; opacity: 0.9;">
@@ -358,7 +347,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
         </p>
 
         <div class="qr-grid-container reveal">
-            <!-- Columna Izquierda: Configuración -->
             <div>
                 <div class="qr-tabs">
                     <button type="button" class="qr-tab-btn active" data-type="url">
@@ -419,7 +407,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
                     </button>
                 </form>
 
-                <!-- Puerta de Expansión (Plan Pro) -->
                 <div class="qr-pro-banner">
                     <div>
                         <strong><i class="fa-solid fa-lock"></i> QR Dinámico + Logo Empresarial (Plan Pro)</strong>
@@ -431,7 +418,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
                 </div>
             </div>
 
-            <!-- Columna Derecha: Vista Previa -->
             <div class="qr-preview-panel">
                 <div class="qr-canvas-box">
                     <img id="qr-preview-img" src="https://api.qrserver.com/v1/create-qr-code/?size=350x350&margin=10&color=0a0f1c&bgcolor=ffffff&data=https://lumendev.com" alt="Código QR LumenDev">
@@ -448,7 +434,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
         </div>
     </main>
 
-    <!-- Modal Puerta de Expansión -->
     <div class="qr-modal-overlay" id="pro-modal">
         <div class="qr-modal-card">
             <h3><i class="fa-solid fa-rocket"></i> Potencia tu Negocio con QR Dinámicos</h3>
@@ -469,7 +454,6 @@ $whatsappHref = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000'
         </div>
     </footer>
 
-    <!-- Scripts globales de LumenDev (incluye fondo neón y cambio de tema) -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="app.js"></script>
 

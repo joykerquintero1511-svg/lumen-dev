@@ -1,9 +1,5 @@
 <?php
 require_once __DIR__ . '/config.php';
-
-$usuarioActual = usuarioActual();
-$esAdminActual = esAdmin();
-$tieneProActual = tieneAccesoPro();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -47,14 +43,16 @@ $tieneProActual = tieneAccesoPro();
             <a href="#servicios">Servicios</a>
             <a href="qr-generator.php">Generador QR</a> 
             <a href="#sobre-mi">Nosotros</a>
-            <a href="#cuenta-acceso">Acceso PRO</a>
             <a href="#contacto">Contacto</a>
-            <?php if ($esAdminActual): ?>
-                <a href="panel_admin.php">Panel Admin</a>
-            <?php endif; ?>
-            <?php if ($usuarioActual !== null): ?>
-                <a href="logout.php">Salir</a>
-            <?php endif; ?>
+            <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
+        </nav>
+
+        <nav class="navbar">
+            <a href="#inicio">Inicio</a>
+            <a href="#portafolio">Portafolio</a>
+            <a href="#servicios">Servicios</a>
+            <a href="#sobre-mi">Nosotros</a>
+            <a href="#contacto">Contacto</a>
             <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
         </nav>
 
@@ -78,8 +76,8 @@ $tieneProActual = tieneAccesoPro();
         <h2 class="section-title">Por<span>tafolio</span></h2>
 
         <div class="portafolio-grid">
-            <a href="sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="portafolio-item reveal">
-                <img src="" alt="Demo de Restaurante">
+            <a href="../sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="portafolio-item reveal">
+                <img src="imagenes/identidad.gif" alt="Demo de Restaurante">
                 <div class="overlay">
                     <h3>Demo de Restaurante</h3>
                     <p>Sistema y interfaz de gestión</p>
@@ -138,10 +136,10 @@ $tieneProActual = tieneAccesoPro();
             <div class="opciones-servicios">
                 <?php foreach ($serviciosCotizador as $servicio): ?>
                     <?php
-                        $idHtml     = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
+                        $idHtml    = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
                         $nombreHtml = htmlspecialchars($servicio['nombre'], ENT_QUOTES, 'UTF-8');
-                        $precio     = (float) $servicio['precio'];
-                        $evaluar    = !empty($servicio['evaluar']);
+                        $precio    = (float) $servicio['precio'];
+                        $evaluar   = !empty($servicio['evaluar']);
 
                         if ($evaluar) {
                             $etiqueta = $nombreHtml . ' (Previa evaluación)';
@@ -220,6 +218,10 @@ $tieneProActual = tieneAccesoPro();
                     </div>
                 </div>
             </div>
+
+            <div class="timeline-end reveal">
+                <img src="imagenes/LogoLumenDev.png" alt="Logo LumenDev" class="proceso-logo">
+            </div>
         </div>
     </section>
 
@@ -262,87 +264,6 @@ $tieneProActual = tieneAccesoPro();
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- SECCIÓN CUENTA, LOGIN, REGISTRO Y ACCESO PRO -->
-    <section id="cuenta-acceso" class="servicios">
-        <h2 class="section-title">Cuenta y <span>Acceso PRO</span></h2>
-
-        <?php if ($usuarioActual !== null): ?>
-            <div class="cotizador-container" style="max-width: 760px;">
-                <h3>👋 Hola, <?= htmlspecialchars($usuarioActual['nombre'], ENT_QUOTES, 'UTF-8') ?></h3>
-                <p>
-                    Correo: <strong><?= htmlspecialchars($usuarioActual['email'], ENT_QUOTES, 'UTF-8') ?></strong> |
-                    Rol: <strong><?= htmlspecialchars(strtoupper($usuarioActual['rol']), ENT_QUOTES, 'UTF-8') ?></strong> |
-                    Estado PRO: <strong><?= $tieneProActual ? 'ACTIVO' : 'ESTÁNDAR' ?></strong>
-                </p>
-
-                <div class="servicios-grid" style="margin-top: 20px;">
-                    <div class="servicio-card">
-                        <h3>⚡ Módulos PRO</h3>
-                        <?php if ($tieneProActual): ?>
-                            <p>Tienes acceso PRO habilitado para los sistemas integrados de LumenDev.</p>
-                            <div style="margin-top: 15px;">
-                                <a href="sistemrestaurante/admin-restaurante.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin: 0;">Abrir Sistema</a>
-                            </div>
-                        <?php else: ?>
-                            <p>Tu cuenta está en modo estándar. Solicita la activación del Acceso PRO para desbloquear módulos avanzados.</p>
-                        <?php endif; ?>
-                    </div>
-
-                    <?php if ($esAdminActual): ?>
-                        <div class="servicio-card">
-                            <h3>🛡️ Gestión de Administración</h3>
-                            <p>Revisa mensajes, cotizaciones guardadas en MySQL y administra roles o accesos PRO de usuarios.</p>
-                            <div style="margin-top: 15px;">
-                                <a href="panel_admin.php" class="btn btn-secondary" style="margin: 0;">Ir al Panel Admin</a>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        <?php else: ?>
-            <div class="contacto-container">
-                <form id="form-login" class="contacto-form" action="login.php" method="POST">
-                    <h3 style="color: var(--accent-cyan); margin-bottom: 18px;">Iniciar Sesión</h3>
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-
-                    <div class="form-group">
-                        <label for="login-email">Correo Electrónico</label>
-                        <input type="email" id="login-email" name="email" placeholder="tu@email.com" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="login-password">Contraseña</label>
-                        <input type="password" id="login-password" name="password" placeholder="Tu contraseña" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block">Entrar a mi Cuenta</button>
-                </form>
-
-                <form id="form-registro" class="contacto-form" action="registrar.php" method="POST">
-                    <h3 style="color: var(--accent-cyan); margin-bottom: 18px;">Crear Cuenta</h3>
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-
-                    <div class="form-group">
-                        <label for="reg-nombre">Nombre o Empresa</label>
-                        <input type="text" id="reg-nombre" name="nombre" placeholder="Tu nombre o empresa" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reg-email">Correo Electrónico</label>
-                        <input type="email" id="reg-email" name="email" placeholder="tu@email.com" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reg-password">Contraseña (mín. 6 caracteres)</label>
-                        <input type="password" id="reg-password" name="password" minlength="6" placeholder="Crea una contraseña" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-secondary btn-block">Registrarme</button>
-                </form>
-            </div>
-        <?php endif; ?>
     </section>
 
     <!-- SECCIÓN CONTACTO -->
@@ -411,5 +332,440 @@ $tieneProActual = tieneAccesoPro();
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="app.js"></script>
+    <?php
+$qrStatsFile = __DIR__ . '/qr_stats.json';
+$qrInitialCount = 142;
+if (file_exists($qrStatsFile)) {
+    $qrDecoded = json_decode(file_get_contents($qrStatsFile), true);
+    $qrInitialCount = $qrDecoded['total_generated'] ?? 142;
+}
+$qrWaLink = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000';
+?>
+
+<style>
+    .ld-qr-fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9980;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--primary-color, #00ff88);
+        background: rgba(10, 15, 25, 0.92);
+        color: #ffffff;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 255, 136, 0.25);
+        backdrop-filter: blur(10px);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .ld-qr-fab:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 255, 136, 0.4);
+    }
+
+    .ld-qr-fab-badge {
+        background: var(--primary-color, #00ff88);
+        color: #052e16;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .ld-qr-window {
+        display: none;
+        position: fixed;
+        bottom: 88px;
+        right: 24px;
+        width: 410px;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 115px);
+        overflow-y: auto;
+        z-index: 9990;
+        border-radius: 16px;
+        border: 1px solid var(--primary-color, #00ff88);
+        background: var(--card-bg, #0e1525);
+        color: var(--text-color, #f8fafc);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+        padding: 1.25rem;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .ld-qr-window.is-open {
+        display: block;
+        animation: ldQrPop 0.2s ease-out;
+    }
+
+    @keyframes ldQrPop {
+        from { opacity: 0; transform: translateY(12px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+        .ld-qr-fab {
+            bottom: 16px;
+            right: 16px;
+            padding: 12px 16px;
+            font-size: 0.86rem;
+        }
+
+        .ld-qr-window {
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            max-width: 100%;
+            height: 100dvh;
+            max-height: 100dvh;
+            border-radius: 0;
+            border: none;
+            padding: 1rem 1rem 2rem;
+            z-index: 10000;
+        }
+    }
+
+    .ld-qr-win-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ld-qr-win-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .ld-qr-win-title span {
+        color: var(--primary-color, #00ff88);
+    }
+
+    .ld-qr-win-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .ld-qr-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+
+    .ld-qr-icon-btn:hover {
+        border-color: var(--primary-color, #00ff88);
+        color: var(--primary-color, #00ff88);
+    }
+
+    .ld-qr-mini-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 0.9rem;
+    }
+
+    .ld-qr-mini-tab {
+        padding: 7px 6px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        color: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .ld-qr-mini-tab.active {
+        border-color: var(--primary-color, #00ff88);
+        background: rgba(0, 255, 136, 0.15);
+        color: var(--primary-color, #00ff88);
+    }
+
+    .ld-qr-mini-field {
+        margin-bottom: 0.8rem;
+    }
+
+    .ld-qr-mini-field label {
+        display: block;
+        font-size: 0.78rem;
+        margin-bottom: 4px;
+        opacity: 0.9;
+    }
+
+    .ld-qr-mini-input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(8, 12, 20, 0.75);
+        color: #ffffff;
+        font-size: 0.86rem;
+        outline: none;
+    }
+
+    .ld-qr-mini-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 0.9rem;
+    }
+
+    .ld-qr-mini-color {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(8, 12, 20, 0.55);
+        font-size: 0.78rem;
+    }
+
+    .ld-qr-mini-color input[type="color"] {
+        width: 26px;
+        height: 26px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .ld-qr-mini-preview {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.75rem;
+    }
+
+    .ld-qr-mini-box {
+        background: #ffffff;
+        padding: 8px;
+        border-radius: 10px;
+        width: 165px;
+        height: 165px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ld-qr-mini-box img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .ld-qr-mini-footer {
+        font-size: 0.76rem;
+        opacity: 0.8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .ld-qr-mini-footer a {
+        color: var(--primary-color, #00ff88);
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+
+<button type="button" class="ld-qr-fab" id="ldQrFabBtn" aria-expanded="false" aria-controls="ldQrWindow">
+    <i class="fa-solid fa-qrcode"></i>
+    <span>Generador QR</span>
+    <span class="ld-qr-fab-badge">Gratis</span>
+</button>
+
+<aside class="ld-qr-window" id="ldQrWindow" aria-label="Generador de Códigos QR LumenDev">
+    <div class="ld-qr-win-header">
+        <h2 class="ld-qr-win-title">Generador <span>QR</span></h2>
+        <div class="ld-qr-win-actions">
+            <a href="qr-generator.php" class="ld-qr-icon-btn" title="Abrir vista completa" aria-label="Abrir vista completa">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+            </a>
+            <button type="button" class="ld-qr-icon-btn" id="ldQrCloseBtn" title="Cerrar" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="ld-qr-mini-tabs">
+        <button type="button" class="ld-qr-mini-tab active" data-qr-type="url">URL</button>
+        <button type="button" class="ld-qr-mini-tab" data-qr-type="whatsapp">WhatsApp</button>
+        <button type="button" class="ld-qr-mini-tab" data-qr-type="text">Texto</button>
+    </div>
+
+    <form id="ldQrWidgetForm">
+        <input type="hidden" name="action" value="generate_qr">
+        <input type="hidden" name="type" id="ldQrWidgetType" value="url">
+
+        <div id="ldQrFieldUrl" class="ld-qr-mini-field">
+            <label for="ldQrInputUrl">Enlace (web, menú o red social)</label>
+            <input type="text" id="ldQrInputUrl" name="url" class="ld-qr-mini-input" placeholder="Ej: lumendev.com">
+        </div>
+
+        <div id="ldQrFieldWa" style="display:none;">
+            <div class="ld-qr-mini-field">
+                <label for="ldQrInputPhone">WhatsApp (código país + número)</label>
+                <input type="text" id="ldQrInputPhone" name="phone" class="ld-qr-mini-input" placeholder="Ej: 584121234567">
+            </div>
+            <div class="ld-qr-mini-field">
+                <label for="ldQrInputMsg">Mensaje inicial (opcional)</label>
+                <input type="text" id="ldQrInputMsg" name="message" class="ld-qr-mini-input" placeholder="Hola, vi su QR...">
+            </div>
+        </div>
+
+        <div id="ldQrFieldText" class="ld-qr-mini-field" style="display:none;">
+            <label for="ldQrInputText">Texto o clave WiFi</label>
+            <input type="text" id="ldQrInputText" name="text" class="ld-qr-mini-input" placeholder="Escribe aquí">
+        </div>
+
+        <div class="ld-qr-mini-row">
+            <label class="ld-qr-mini-color">
+                <input type="color" name="color" id="ldQrWidgetColor" value="#0a0f1c">
+                <span>Color QR</span>
+            </label>
+            <label class="ld-qr-mini-color">
+                <input type="color" name="bg_color" id="ldQrWidgetBg" value="#ffffff">
+                <span>Fondo</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="ldQrWidgetSubmit" style="width:100%; padding:10px;">
+            Generar QR
+        </button>
+    </form>
+
+    <div class="ld-qr-mini-preview">
+        <div class="ld-qr-mini-box">
+            <img id="ldQrWidgetImg" src="https://api.qrserver.com/v1/create-qr-code/?size=350x350&margin=10&color=0a0f1c&bgcolor=ffffff&data=https://lumendev.com" alt="Vista previa QR">
+        </div>
+        <button type="button" class="btn btn-secondary" id="ldQrWidgetDownload" style="width:100%; padding:9px;">
+            Descargar PNG
+        </button>
+        <div class="ld-qr-mini-footer">
+            <span><strong id="ldQrWidgetCount"><?= number_format($qrInitialCount) ?></strong> QRs creados</span>
+            <a href="<?= htmlspecialchars($qrWaLink, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">QR Pro / Logo →</a>
+        </div>
+    </div>
+</aside>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fab = document.getElementById('ldQrFabBtn');
+    const win = document.getElementById('ldQrWindow');
+    const closeBtn = document.getElementById('ldQrCloseBtn');
+
+    function toggleWindow(forceState) {
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : !win.classList.contains('is-open');
+        win.classList.toggle('is-open', shouldOpen);
+        fab.setAttribute('aria-expanded', String(shouldOpen));
+        if (window.innerWidth <= 768) {
+            document.body.style.overflow = shouldOpen ? 'hidden' : '';
+        }
+    }
+
+    fab.addEventListener('click', () => toggleWindow());
+    closeBtn.addEventListener('click', () => toggleWindow(false));
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) document.body.style.overflow = '';
+    });
+
+    const miniTabs = document.querySelectorAll('.ld-qr-mini-tab');
+    const typeField = document.getElementById('ldQrWidgetType');
+    const boxes = {
+        url: document.getElementById('ldQrFieldUrl'),
+        whatsapp: document.getElementById('ldQrFieldWa'),
+        text: document.getElementById('ldQrFieldText')
+    };
+
+    miniTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            miniTabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const selected = btn.dataset.qrType;
+            typeField.value = selected;
+            Object.keys(boxes).forEach(k => {
+                boxes[k].style.display = (k === selected) ? 'block' : 'none';
+            });
+        });
+    });
+
+    const widgetForm = document.getElementById('ldQrWidgetForm');
+    const widgetImg = document.getElementById('ldQrWidgetImg');
+    const widgetCount = document.getElementById('ldQrWidgetCount');
+    const widgetSubmit = document.getElementById('ldQrWidgetSubmit');
+
+    widgetForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        widgetSubmit.disabled = true;
+        widgetSubmit.textContent = 'Generando...';
+
+        try {
+            const resp = await fetch('qr-generator.php', {
+                method: 'POST',
+                body: new FormData(widgetForm)
+            });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                widgetImg.src = data.qr_url;
+                widgetCount.textContent = Number(data.total_count).toLocaleString();
+            } else {
+                alert(data.message || 'Revisa los datos ingresados.');
+            }
+        } catch (err) {
+            alert('No se pudo conectar con el generador QR.');
+        } finally {
+            widgetSubmit.disabled = false;
+            widgetSubmit.textContent = 'Generar QR';
+        }
+    });
+
+    document.getElementById('ldQrWidgetDownload').addEventListener('click', async () => {
+        try {
+            const resp = await fetch(widgetImg.src);
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'codigo-qr-lumendev.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            window.open(widgetImg.src, '_blank');
+        }
+    });
+});
+</script>
 </body>
 </html>
