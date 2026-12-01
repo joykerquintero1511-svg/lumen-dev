@@ -40,8 +40,7 @@ require_once __DIR__ . '/config.php';
 <nav class="navbar">
             <a href="#inicio">Inicio</a>
             <a href="#portafolio">Portafolio</a>
-            <a href="#servicios">Servicios</a>
-            <a href="qr-generator.php">Generador QR</a> 
+            <a href="#servicios">Servicios</a> 
             <a href="#sobre-mi">Nosotros</a>
             <a href="#contacto">Contacto</a>
             <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
