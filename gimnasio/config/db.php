@@ -1,7 +1,7 @@
 <?php
-´localhost´ = 'lumendev.one';
+$host = 'localhost';
 $dbname = 'smsinhbchf_lumendev';
-$username = 'smsinhbchf_lumendev';
+$username = 'smsinhbchf_lumendev828';
 $password = 'Pcgamer64$2006';
 
 try {
