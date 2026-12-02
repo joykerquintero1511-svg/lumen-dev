@@ -15,6 +15,7 @@ $avisos = $pdo->query("SELECT * FROM avisos ORDER BY creado_en DESC")->fetchAll(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gimnasio | LumenDev</title>
 </head>
+
 <body>
     <h1>Sistema Gimnasio — Paso 1</h1>
     <p>Socio: <strong><?= htmlspecialchars($socio['nombre'] ?? '') ?></strong> | Turno: <?= htmlspecialchars($socio['horario_turno'] ?? '') ?></p>
