@@ -236,8 +236,111 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ==========================================
-       7. LOGIN Y REGISTRO DE CUENTA -> PHP
+       7. FLUJO ESCALONADO: LOGIN -> REGISTRO -> VERIFICAR
        ========================================== */
+    const stepLogin = document.getElementById('step-login');
+    const stepRegistro = document.getElementById('step-registro');
+    const stepVerificar = document.getElementById('step-verificar');
+    const authSubtitle = document.getElementById('auth-subtitle');
+    const verifEmailInput = document.getElementById('verif-email');
+    const loginEmailInput = document.getElementById('login-email');
+
+    function mostrarPasoAuth(paso, correoPrefill = '') {
+        [stepLogin, stepRegistro, stepVerificar].forEach((el) => {
+            if (el) el.classList.remove('is-active');
+        });
+
+        if (paso === 'registro' && stepRegistro) {
+            stepRegistro.classList.add('is-active');
+            if (authSubtitle) authSubtitle.textContent = 'Crea tu cuenta para comenzar en LumenDev.';
+        } else if (paso === 'verificar' && stepVerificar) {
+            stepVerificar.classList.add('is-active');
+            if (correoPrefill && verifEmailInput) verifEmailInput.value = correoPrefill;
+            if (authSubtitle) authSubtitle.textContent = 'Confirma tu correo electrónico para activar tu cuenta.';
+        } else if (stepLogin) {
+            stepLogin.classList.add('is-active');
+            if (correoPrefill && loginEmailInput) loginEmailInput.value = correoPrefill;
+            if (authSubtitle) authSubtitle.textContent = 'Ingresa con tu cuenta para acceder a las funciones de LumenDev.';
+        }
+    }
+
+    const btnIrRegistro = document.getElementById('ir-a-registro');
+    const btnIrLoginDesdeReg = document.getElementById('ir-a-login-desde-reg');
+    const btnIrLoginDesdeVerif = document.getElementById('ir-a-login-desde-verif');
+
+    if (btnIrRegistro) btnIrRegistro.addEventListener('click', () => mostrarPasoAuth('registro'));
+    if (btnIrLoginDesdeReg) btnIrLoginDesdeReg.addEventListener('click', () => mostrarPasoAuth('login'));
+    if (btnIrLoginDesdeVerif) btnIrLoginDesdeVerif.addEventListener('click', () => mostrarPasoAuth('login'));
+
+    const formVerificar = document.getElementById('form-verificar');
+    const verifAccionInput = document.getElementById('verif-accion');
+    const btnReenviar = document.getElementById('btn-reenviar-codigo');
+
+    if (formVerificar) {
+        if (btnReenviar && verifAccionInput) {
+            btnReenviar.addEventListener('click', () => {
+                verifAccionInput.value = 'reenviar';
+                formVerificar.requestSubmit();
+            });
+        }
+
+        formVerificar.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const esModoClaro = document.body.classList.contains('light-mode');
+            const colorFondo = esModoClaro ? '#FFFFFF' : '#16223F';
+            const colorTexto = esModoClaro ? '#1E293B' : '#F8FAFC';
+            const formData = new FormData(formVerificar);
+            const correoVerif = (formData.get('email') || '').toString();
+            const esVerificacionFinal = (verifAccionInput ? verifAccionInput.value : 'verificar') === 'verificar';
+
+            try {
+                const respuesta = await fetch(formVerificar.action, {
+                    method: formVerificar.method || 'POST',
+                    body: formData,
+                });
+                const data = await respuesta.json();
+
+                if (respuesta.ok && data.ok) {
+                    Swal.fire({
+                        title: '¡Listo!',
+                        text: data.mensaje,
+                        icon: 'success',
+                        confirmButtonText: esVerificacionFinal ? 'Iniciar sesión' : 'Aceptar',
+                        confirmButtonColor: '#0EA5E9',
+                        background: colorFondo,
+                        color: colorTexto,
+                    }).then(() => {
+                        if (esVerificacionFinal) {
+                            mostrarPasoAuth('login', correoVerif);
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        title: '¡Atención!',
+                        text: data.mensaje || 'No se pudo verificar el código.',
+                        icon: 'error',
+                        confirmButtonColor: '#0EA5E9',
+                        background: colorFondo,
+                        color: colorTexto,
+                    });
+                }
+            } catch (error) {
+                console.error('Error al verificar correo:', error);
+                Swal.fire({
+                    title: 'Error de conexión',
+                    text: 'No se pudo comunicar con el servidor.',
+                    icon: 'error',
+                    confirmButtonColor: '#0EA5E9',
+                    background: colorFondo,
+                    color: colorTexto,
+                });
+            } finally {
+                if (verifAccionInput) verifAccionInput.value = 'verificar';
+            }
+        });
+    }
+
     function configurarAuthForm(formId, esLogin) {
         const form = document.getElementById(formId);
         if (!form) return;
@@ -248,35 +351,55 @@ document.addEventListener('DOMContentLoaded', () => {
             const esModoClaro = document.body.classList.contains('light-mode');
             const colorFondo = esModoClaro ? '#FFFFFF' : '#16223F';
             const colorTexto = esModoClaro ? '#1E293B' : '#F8FAFC';
+            const formData = new FormData(form);
+            const correoEnviado = (formData.get('email') || '').toString();
 
             try {
                 const respuesta = await fetch(form.action, {
                     method: form.method || 'POST',
-                    body: new FormData(form),
+                    body: formData,
                 });
 
                 const data = await respuesta.json();
 
                 if (respuesta.ok && data.ok) {
-                    Swal.fire({
-                        title: esLogin ? '¡Bienvenido!' : '¡Cuenta Creada!',
-                        text: data.mensaje,
-                        icon: 'success',
-                        confirmButtonText: 'Continuar',
-                        confirmButtonColor: '#0EA5E9',
-                        background: colorFondo,
-                        color: colorTexto,
-                    }).then(() => {
-                        window.location.reload();
-                    });
+                    if (!esLogin && data.requiere_verif) {
+                        Swal.fire({
+                            title: '¡Cuenta Creada!',
+                            text: data.mensaje,
+                            icon: 'success',
+                            confirmButtonText: 'Verificar correo',
+                            confirmButtonColor: '#0EA5E9',
+                            background: colorFondo,
+                            color: colorTexto,
+                        }).then(() => {
+                            mostrarPasoAuth('verificar', data.email || correoEnviado);
+                        });
+                    } else {
+                        Swal.fire({
+                            title: esLogin ? '¡Bienvenido!' : '¡Listo!',
+                            text: data.mensaje,
+                            icon: 'success',
+                            confirmButtonText: 'Continuar',
+                            confirmButtonColor: '#0EA5E9',
+                            background: colorFondo,
+                            color: colorTexto,
+                        }).then(() => {
+                            window.location.reload();
+                        });
+                    }
                 } else {
                     Swal.fire({
                         title: '¡Atención!',
                         text: data.mensaje || 'No se pudo completar la operación.',
-                        icon: 'error',
+                        icon: 'warning',
                         confirmButtonColor: '#0EA5E9',
                         background: colorFondo,
                         color: colorTexto,
+                    }).then(() => {
+                        if (data.requiere_verif) {
+                            mostrarPasoAuth('verificar', data.email || correoEnviado);
+                        }
                     });
                 }
             } catch (error) {

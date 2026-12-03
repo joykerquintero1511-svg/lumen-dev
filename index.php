@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/config.php';
+
+$usuarioActual = function_exists('usuarioActual') ? usuarioActual() : null;
+$esAdminActual = function_exists('esAdmin') ? esAdmin() : false;
+$tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -27,6 +31,41 @@ require_once __DIR__ . '/config.php';
     <meta name="twitter:title" content="LumenDev | Portafolio Profesional">
     <meta name="twitter:description" content="Explora mis proyectos de desarrollo web, identidad visual y diseño UI/UX.">
     <meta name="twitter:image" content="https://joykerquintero1511-svg.github.io/lumen-dev/imagenes/preview.png">
+
+    <style>
+        .nav-login-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: rgba(14, 165, 233, 0.16);
+            border: 1px solid var(--accent-cyan, #0EA5E9);
+            color: #F8FAFC !important;
+            font-size: 0.88rem !important;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .nav-login-btn:hover {
+            background: var(--accent-cyan, #0EA5E9);
+            color: #0B132B !important;
+            transform: translateY(-1px);
+        }
+
+        .nav-user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(14, 165, 233, 0.14);
+            border: 1px solid rgba(14, 165, 233, 0.45);
+            color: #E0F2FE;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
     <canvas id="neonCanvas"></canvas>
@@ -43,6 +82,23 @@ require_once __DIR__ . '/config.php';
             <a href="#servicios">Servicios</a>
             <a href="#sobre-mi">Nosotros</a>
             <a href="#contacto">Contacto</a>
+            <?php if ($esAdminActual): ?>
+                <a href="panel_admin.php">Panel Admin</a>
+            <?php endif; ?>
+            <?php if ($usuarioActual !== null): ?>
+                <span class="nav-user-badge">
+                    <i class="fa-solid fa-user-check"></i>
+                    <?= htmlspecialchars($usuarioActual['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                    <?php if ($tieneProActual): ?>· PRO<?php endif; ?>
+                </span>
+                <a href="logout.php" class="nav-login-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Salir
+                </a>
+            <?php else: ?>
+                <a href="acceso.php" id="btn-nav-login" class="nav-login-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+                </a>
+            <?php endif; ?>
             <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☀️</button>
         </nav>
 
@@ -57,6 +113,15 @@ require_once __DIR__ . '/config.php';
             <div class="hero-buttons">
                 <a href="#portafolio" class="btn btn-primary">Ver Portafolio</a>
                 <a href="#cotizador" class="btn btn-secondary">Cotizar proyecto</a>
+                <?php if ($usuarioActual === null): ?>
+                    <a href="acceso.php" id="btn-hero-login" class="btn btn-secondary">
+                        <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+                    </a>
+                <?php elseif ($esAdminActual): ?>
+                    <a href="panel_admin.php" class="btn btn-secondary">
+                        <i class="fa-solid fa-shield-halved"></i> Panel Admin
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -126,10 +191,10 @@ require_once __DIR__ . '/config.php';
             <div class="opciones-servicios">
                 <?php foreach ($serviciosCotizador as $servicio): ?>
                     <?php
-                        $idHtml    = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
+                        $idHtml     = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
                         $nombreHtml = htmlspecialchars($servicio['nombre'], ENT_QUOTES, 'UTF-8');
-                        $precio    = (float) $servicio['precio'];
-                        $evaluar   = !empty($servicio['evaluar']);
+                        $precio     = (float) $servicio['precio'];
+                        $evaluar    = !empty($servicio['evaluar']);
 
                         if ($evaluar) {
                             $etiqueta = $nombreHtml . ' (Previa evaluación)';

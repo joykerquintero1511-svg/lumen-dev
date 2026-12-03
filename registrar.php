@@ -1,5 +1,5 @@
 <?php
-// registrar.php - Registro de cuenta y guardado en MySQL
+// registrar.php - Registro seguro con verificación de correo y rol fijo 'usuario'
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config.php';
 
@@ -32,58 +32,69 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-if (strlen($password) < 6) {
+if (strlen($password) < 8) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'mensaje' => 'La contraseña debe tener al menos 6 caracteres.']);
+    echo json_encode(['ok' => false, 'mensaje' => 'La contraseña debe tener al menos 8 caracteres.']);
     exit;
 }
 
 try {
     $pdo = obtenerConexionPDO();
 
-    $stmtCheck = $pdo->prepare('SELECT id FROM usuarios WHERE email = :email LIMIT 1');
+    $stmtCheck = $pdo->prepare('SELECT id, email_verificado FROM usuarios WHERE email = :email LIMIT 1');
     $stmtCheck->execute([':email' => $email]);
-    if ($stmtCheck->fetch()) {
+    $existente = $stmtCheck->fetch();
+
+    if ($existente) {
         http_response_code(409);
-        echo json_encode(['ok' => false, 'mensaje' => 'Ese correo ya está registrado.']);
+        $msg = ((int) $existente['email_verificado'] === 1)
+            ? 'Ese correo ya está registrado. Inicia sesión.'
+            : 'Ese correo ya está registrado pero aún no ha sido verificado.';
+        echo json_encode(['ok' => false, 'mensaje' => $msg]);
         exit;
     }
 
-    // El primer usuario registrado recibe rol 'admin' automáticamente; los demás inician como 'usuario'
-    $totalUsuarios = (int) $pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn();
-    $rolInicial = ($totalUsuarios === 0) ? 'admin' : 'usuario';
-    $proInicial = ($rolInicial === 'admin') ? 1 : 0;
+    // Código de 6 dígitos y expiración en 24 horas
+    $codigo = (string) random_int(100000, 999999);
+    $hashCodigo = hash('sha256', $codigo);
+    $expira = date('Y-m-d H:i:s', time() + 86400);
+    $hashPassword = password_hash($password, PASSWORD_DEFAULT);
 
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-
+    // Rol y acceso PRO siempre fijos al registrarse
     $stmt = $pdo->prepare('
-        INSERT INTO usuarios (nombre, email, password_hash, rol, acceso_pro, activo)
-        VALUES (:nombre, :email, :hash, :rol, :pro, 1)
+        INSERT INTO usuarios
+            (nombre, email, password_hash, rol, acceso_pro, email_verificado, codigo_verificacion, verificacion_expira, activo)
+        VALUES
+            (:nombre, :email, :password_hash, \'usuario\', 0, 0, :codigo_hash, :expira, 1)
     ');
     $stmt->execute([
-        ':nombre' => $nombre,
-        ':email'  => $email,
-        ':hash'   => $hash,
-        ':rol'    => $rolInicial,
-        ':pro'    => $proInicial,
+        ':nombre'        => $nombre,
+        ':email'         => $email,
+        ':password_hash' => $hashPassword,
+        ':codigo_hash'   => $hashCodigo,
+        ':expira'        => $expira,
     ]);
 
-    $nuevoId = (int) $pdo->lastInsertId();
+    $asunto = 'Verifica tu cuenta en LumenDev';
+    $cuerpo = "Hola {$nombre},\n\n"
+            . "Tu código de verificación para activar tu cuenta en LumenDev es:\n\n"
+            . "Código: {$codigo}\n\n"
+            . "Este código vence en 24 horas. Si no solicitaste esta cuenta, ignora este mensaje.\n";
 
-    session_regenerate_id(true);
-    $_SESSION['usuario_id']     = $nuevoId;
-    $_SESSION['usuario_nombre'] = $nombre;
-    $_SESSION['usuario_email']  = $email;
-    $_SESSION['usuario_rol']    = $rolInicial;
-    $_SESSION['usuario_pro']    = $proInicial;
+    $cabeceras = "From: no-reply@lumendev.one\r\n"
+               . "Reply-To: contacto@lumendev.one\r\n"
+               . "Content-Type: text/plain; charset=UTF-8\r\n";
+
+    $enviado = @mail($email, $asunto, $cuerpo, $cabeceras);
 
     echo json_encode([
-        'ok'         => true,
-        'mensaje'    => 'Cuenta creada y guardada en la base de datos.',
-        'rol'        => $rolInicial,
-        'acceso_pro' => $proInicial,
+        'ok'              => true,
+        'requiere_verif'  => true,
+        'email'           => $email,
+        'correo_enviado'  => $enviado,
+        'mensaje'         => 'Cuenta creada. Revisa tu correo e ingresa el código de 6 dígitos para verificarla.',
     ]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'mensaje' => 'Error al guardar la cuenta en MySQL.']);
+    echo json_encode(['ok' => false, 'mensaje' => 'Error al registrar la cuenta en MySQL.']);
 }
