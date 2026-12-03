@@ -1,0 +1,6 @@
+# Credenciales locales del gimnasio: nunca se suben al repositorio.
+config/local.php
+*.local.php
+
+# Registros y temporales
+*.log

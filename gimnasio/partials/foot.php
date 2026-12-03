@@ -3,7 +3,10 @@
 // partials/foot.php — Pie de página y scripts de cierre
 // =============================================================================
 // Debe incluirse al final de cada página, después del </main>.
+// $scriptsExtra = ['escanear.js', 'rutina.js']  → scripts propios de la página.
 // =============================================================================
+
+$scriptsExtra = $scriptsExtra ?? [];
 ?>
 <footer class="gym-footer">
     <div class="gym-footer__inner">
@@ -25,5 +28,8 @@
 </footer>
 
 <script src="js/gimnasio.js" defer></script>
+<?php foreach ($scriptsExtra as $script): ?>
+    <script src="js/<?= e($script) ?>" defer></script>
+<?php endforeach; ?>
 </body>
 </html>

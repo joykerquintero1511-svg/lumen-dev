@@ -19,6 +19,9 @@ $descripcion = $descripcion ?? 'Sistema de gimnasio de LumenDev: rutina por QR, 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B132B">
     <meta name="description" content="<?= htmlspecialchars($descripcion, ENT_QUOTES, 'UTF-8') ?>">
+    <?php if (function_exists('csrfToken')): ?>
+        <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
     <title><?= htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') ?> | Gimnasio LumenDev</title>
 
     <link rel="icon" href="../imagenes/LogoLumenDev.png" type="image/png">

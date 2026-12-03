@@ -159,10 +159,32 @@
     }
 
     // -------------------------------------------------------------------------
-    // 5. Si el QR externo no carga, se muestra un ícono en su lugar
+    // 5. Confirmación para acciones destructivas (data-confirm)
+    // -------------------------------------------------------------------------
+    function configurarConfirmaciones() {
+        document.querySelectorAll('form').forEach(function (form) {
+            var boton = form.querySelector('[data-confirm]');
+
+            if (!boton) {
+                return;
+            }
+
+            form.addEventListener('submit', function (evento) {
+                var mensaje = boton.getAttribute('data-confirm');
+
+                if (mensaje && !window.confirm(mensaje)) {
+                    evento.preventDefault();
+                    evento.stopPropagation();
+                }
+            });
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Si el QR externo no carga, se muestra un ícono en su lugar
     // -------------------------------------------------------------------------
     function configurarQr() {
-        document.querySelectorAll('.gym-machine__qr img').forEach(function (imagen) {
+        document.querySelectorAll('.gym-machine__qr img, .gym-maquina-admin__qr img').forEach(function (imagen) {
             imagen.addEventListener('error', function () {
                 var contenedor = imagen.parentElement;
                 if (!contenedor) {
@@ -178,6 +200,7 @@
         configurarMenu();
         configurarApariciones();
         configurarCopiarSql();
+        configurarConfirmaciones();
         configurarQr();
     }
 

@@ -15,6 +15,11 @@ requerirLogin('login.php');
 
 $usuario  = usuarioSesion();
 $esAdmin  = $usuario['rol'] === 'administrador';
+
+// El panel de socio es solo para cuentas con rol usuario (socio).
+if ($usuario['rol'] !== 'usuario') {
+    redirigirPorRol($usuario['rol']);
+}
 $preview  = !baseDatosLista($pdo);
 
 if ($preview) {
@@ -117,13 +122,13 @@ include __DIR__ . '/partials/topbar.php';
             </div>
 
             <div class="gym-hero__actions">
-                <a class="gym-btn gym-btn--primary" href="#rutina">
+                <a class="gym-btn gym-btn--primary" href="escanear.php">
                     <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
-                    Ver mi rutina
+                    Escanear QR
                 </a>
-                <a class="gym-btn gym-btn--ghost" href="#avisos">
-                    <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
-                    Avisos del salón
+                <a class="gym-btn gym-btn--ghost" href="#rutina">
+                    <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
+                    Ver mi rutina
                 </a>
             </div>
         </div>
@@ -233,7 +238,7 @@ include __DIR__ . '/partials/topbar.php';
                 <p class="gym-stat__value"><?= (int) $totalMaquinas ?> <small>equipos</small></p>
                 <p class="gym-stat__hint">Cada una con su código QR pegado en el equipo.</p>
             </div>
-            <p class="gym-stat__hint">Escaneo disponible en el siguiente paso.</p>
+            <p class="gym-stat__hint">Escanea el QR para registrar tu rutina del día.</p>
         </article>
     </section>
 
@@ -276,10 +281,11 @@ include __DIR__ . '/partials/topbar.php';
         </ol>
 
         <p class="gym-note">
-            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
             <span>
-                El escaneo y el registro de series se activan en el <strong>Paso 2</strong>.
-                Por ahora puedes revisar la rutina y los códigos QR de cada equipo.
+                Ya está activo: abre <a href="escanear.php">Escanear QR</a> y apunta la cámara al
+                código de la máquina, o escribe el código impreso en el equipo.
+                Tus series se guardan al instante.
             </span>
         </p>
 
@@ -295,7 +301,7 @@ include __DIR__ . '/partials/topbar.php';
                     $maquinaId = (int) ($maquina['id'] ?? 0);
                     $codigoQr  = (string) ($maquina['codigo_qr'] ?? '');
                     $prog      = $progreso[$maquinaId] ?? null;
-                    $qrUrl     = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=' . rawurlencode($codigoQr);
+                    $qrUrl     = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=' . rawurlencode(urlQrMaquina($codigoQr));
                     $musculos  = listarMusculos($maquina['musculos'] ?? '');
                     $zona      = trim((string) ($maquina['zona'] ?? ''));
                     ?>
@@ -350,15 +356,23 @@ include __DIR__ . '/partials/topbar.php';
                                 </span>
                             <?php endif; ?>
 
-                            <button
-                                class="gym-btn gym-btn--small gym-btn--disabled"
-                                type="button"
-                                disabled
-                                title="El escaneo QR se activa en el Paso 2"
-                            >
-                                <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
-                                Escanear
-                            </button>
+                            <?php if ($prog !== null): ?>
+                                <a
+                                    class="gym-btn gym-btn--small gym-btn--primary"
+                                    href="rutina.php?sesion=<?= (int) $prog['sesion_id'] ?>"
+                                >
+                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    Continuar
+                                </a>
+                            <?php else: ?>
+                                <a
+                                    class="gym-btn gym-btn--small gym-btn--ghost"
+                                    href="escanear.php?qr=<?= rawurlencode($codigoQr) ?>"
+                                >
+                                    <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                                    Escanear
+                                </a>
+                            <?php endif; ?>
                         </div>
                     </article>
                 <?php endforeach; ?>

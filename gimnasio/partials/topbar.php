@@ -24,10 +24,16 @@ $esEntrena  = $rolActual === 'entrenador';
 
 // Enlaces de navegación compartidos entre la barra de escritorio y la de móvil.
 $enlaces = [
-    ['clave' => 'inicio', 'href' => 'index.php',         'texto' => 'Mi panel', 'icono' => 'fa-solid fa-house'],
-    ['clave' => 'rutina', 'href' => 'index.php#rutina',  'texto' => 'Rutina',   'icono' => 'fa-solid fa-dumbbell'],
-    ['clave' => 'avisos', 'href' => 'index.php#avisos',  'texto' => 'Avisos',   'icono' => 'fa-solid fa-bullhorn'],
+    ['clave' => 'inicio', 'href' => 'index.php', 'texto' => 'Mi panel', 'icono' => 'fa-solid fa-house'],
 ];
+
+// Escanear QR solo tiene sentido con una cuenta de socio conectada.
+if ($usuario !== null && strtolower((string) ($usuario['rol'] ?? '')) === 'usuario') {
+    $enlaces[] = ['clave' => 'escanear', 'href' => 'escanear.php', 'texto' => 'Escanear QR', 'icono' => 'fa-solid fa-qrcode'];
+}
+
+$enlaces[] = ['clave' => 'rutina', 'href' => 'index.php#rutina', 'texto' => 'Mi rutina', 'icono' => 'fa-solid fa-dumbbell'];
+$enlaces[] = ['clave' => 'avisos', 'href' => 'index.php#avisos', 'texto' => 'Avisos', 'icono' => 'fa-solid fa-bullhorn'];
 
 if ($esAdmin) {
     $enlaces[] = ['clave' => 'admin', 'href' => 'admin.php', 'texto' => 'Panel admin', 'icono' => 'fa-solid fa-shield-halved'];
