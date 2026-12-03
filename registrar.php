@@ -1,5 +1,6 @@
 <?php
-// registrar.php - Registro seguro con verificación de correo y rol fijo 'usuario'
+// registrar.php - Registro de usuario con código de verificación por SMTP
+
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config.php';
 
@@ -20,13 +21,13 @@ $nombre   = trim($_POST['nombre'] ?? '');
 $email    = strtolower(trim($_POST['email'] ?? ''));
 $password = $_POST['password'] ?? '';
 
-if ($nombre === '' || mb_strlen($nombre) < 2) {
+if ($nombre === '' || mb_strlen($nombre) > 150) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'mensaje' => 'Ingresa tu nombre o el de tu empresa.']);
+    echo json_encode(['ok' => false, 'mensaje' => 'Ingresa un nombre o empresa válido.']);
     exit;
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 180) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'mensaje' => 'Ingresa un correo electrónico válido.']);
     exit;
@@ -46,55 +47,78 @@ try {
     $existente = $stmtCheck->fetch();
 
     if ($existente) {
-        http_response_code(409);
-        $msg = ((int) $existente['email_verificado'] === 1)
-            ? 'Ese correo ya está registrado. Inicia sesión.'
-            : 'Ese correo ya está registrado pero aún no ha sido verificado.';
-        echo json_encode(['ok' => false, 'mensaje' => $msg]);
+        if ((int) $existente['email_verificado'] === 1) {
+            http_response_code(409);
+            echo json_encode(['ok' => false, 'mensaje' => 'Ese correo ya está registrado y verificado.']);
+            exit;
+        }
+
+        $codigoPlano = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $codigoHash  = password_hash($codigoPlano, PASSWORD_DEFAULT);
+        $expira      = (new DateTime('+15 minutes'))->format('Y-m-d H:i:s');
+        $passHash    = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmtUpd = $pdo->prepare('
+            UPDATE usuarios
+            SET nombre = :nombre,
+                password_hash = :password_hash,
+                codigo_verificacion = :codigo,
+                verificacion_expira = :expira
+            WHERE id = :id
+        ');
+        $stmtUpd->execute([
+            ':nombre'        => $nombre,
+            ':password_hash' => $passHash,
+            ':codigo'        => $codigoHash,
+            ':expira'        => $expira,
+            ':id'            => (int) $existente['id'],
+        ]);
+    } else {
+        $codigoPlano = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $codigoHash  = password_hash($codigoPlano, PASSWORD_DEFAULT);
+        $expira      = (new DateTime('+15 minutes'))->format('Y-m-d H:i:s');
+        $passHash    = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmtIns = $pdo->prepare('
+            INSERT INTO usuarios (
+                nombre, email, password_hash, rol, acceso_pro,
+                email_verificado, codigo_verificacion, verificacion_expira, activo
+            ) VALUES (
+                :nombre, :email, :password_hash, :rol, :acceso_pro,
+                0, :codigo, :expira, 1
+            )
+        ');
+        $stmtIns->execute([
+            ':nombre'        => $nombre,
+            ':email'         => $email,
+            ':password_hash' => $passHash,
+            ':rol'           => 'usuario',
+            ':acceso_pro'    => 0,
+            ':codigo'        => $codigoHash,
+            ':expira'        => $expira,
+        ]);
+    }
+
+    $enviado = enviarCorreoVerificacionSMTP($email, $nombre, $codigoPlano);
+
+    if (!$enviado) {
+        echo json_encode([
+            'ok'               => true,
+            'requiere_verif'   => true,
+            'email'            => $email,
+            'mensaje'          => 'Cuenta registrada, pero no se pudo enviar el correo ahora. Pulsa "Reenviar" en la siguiente pantalla.',
+        ]);
         exit;
     }
 
-    // Código de 6 dígitos y expiración en 24 horas
-    $codigo = (string) random_int(100000, 999999);
-    $hashCodigo = hash('sha256', $codigo);
-    $expira = date('Y-m-d H:i:s', time() + 86400);
-    $hashPassword = password_hash($password, PASSWORD_DEFAULT);
-
-    // Rol y acceso PRO siempre fijos al registrarse
-    $stmt = $pdo->prepare('
-        INSERT INTO usuarios
-            (nombre, email, password_hash, rol, acceso_pro, email_verificado, codigo_verificacion, verificacion_expira, activo)
-        VALUES
-            (:nombre, :email, :password_hash, \'usuario\', 0, 0, :codigo_hash, :expira, 1)
-    ');
-    $stmt->execute([
-        ':nombre'        => $nombre,
-        ':email'         => $email,
-        ':password_hash' => $hashPassword,
-        ':codigo_hash'   => $hashCodigo,
-        ':expira'        => $expira,
-    ]);
-
-    $asunto = 'Verifica tu cuenta en LumenDev';
-    $cuerpo = "Hola {$nombre},\n\n"
-            . "Tu código de verificación para activar tu cuenta en LumenDev es:\n\n"
-            . "Código: {$codigo}\n\n"
-            . "Este código vence en 24 horas. Si no solicitaste esta cuenta, ignora este mensaje.\n";
-
-    $cabeceras = "From: no-reply@lumendev.one\r\n"
-               . "Reply-To: contacto@lumendev.one\r\n"
-               . "Content-Type: text/plain; charset=UTF-8\r\n";
-
-    $enviado = @mail($email, $asunto, $cuerpo, $cabeceras);
-
     echo json_encode([
-        'ok'              => true,
-        'requiere_verif'  => true,
-        'email'           => $email,
-        'correo_enviado'  => $enviado,
-        'mensaje'         => 'Cuenta creada. Revisa tu correo e ingresa el código de 6 dígitos para verificarla.',
+        'ok'             => true,
+        'requiere_verif' => true,
+        'email'          => $email,
+        'mensaje'        => 'Cuenta creada. Te enviamos un código de 6 dígitos a tu correo.',
     ]);
 } catch (PDOException $e) {
+    error_log('Error registrar.php: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['ok' => false, 'mensaje' => 'Error al registrar la cuenta en MySQL.']);
 }
