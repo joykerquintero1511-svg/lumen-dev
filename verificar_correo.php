@@ -47,10 +47,10 @@ try {
         exit;
     }
 
-    // Reenviar código
+    // Reenviar código por SMTP
     if ($accion === 'reenviar') {
-        $nuevoCodigo = (string) random_int(100000, 999999);
-        $nuevoHash   = hash('sha256', $nuevoCodigo);
+        $nuevoCodigo = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $nuevoHash   = password_hash($nuevoCodigo, PASSWORD_DEFAULT);
         $nuevaExpira = date('Y-m-d H:i:s', time() + 86400);
 
         $stmtUpd = $pdo->prepare('
@@ -61,34 +61,45 @@ try {
         $stmtUpd->execute([
             ':codigo_hash' => $nuevoHash,
             ':expira'      => $nuevaExpira,
-            ':id'          => $usuario['id'],
+            ':id'          => (int) $usuario['id'],
         ]);
 
-        $asunto = 'Nuevo código de verificación - LumenDev';
-        $cuerpo = "Hola {$usuario['nombre']},\n\nTu nuevo código de verificación es: {$nuevoCodigo}\nVálido por 24 horas.\n";
-        $cabeceras = "From: no-reply@lumendev.one\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-        @mail($email, $asunto, $cuerpo, $cabeceras);
+        if (!function_exists('enviarCorreoVerificacionSMTP') || !enviarCorreoVerificacionSMTP($email, (string) $usuario['nombre'], $nuevoCodigo)) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'mensaje' => 'No se pudo reenviar el código por SMTP. Revisa config.php.']);
+            exit;
+        }
 
         echo json_encode(['ok' => true, 'mensaje' => 'Se envió un nuevo código de verificación a tu correo.']);
         exit;
     }
 
     // Verificar código ingresado
-    $codigoIngresado = trim($_POST['codigo'] ?? '');
+    $codigoIngresado = preg_replace('/\s+/', '', (string) ($_POST['codigo'] ?? ''));
     if (!preg_match('/^\d{6}$/', $codigoIngresado)) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Ingresa un código numérico de 6 dígitos.']);
         exit;
     }
 
-    if (empty($usuario['verificacion_expira']) || strtotime($usuario['verificacion_expira']) < time()) {
+    if (empty($usuario['verificacion_expira']) || strtotime((string) $usuario['verificacion_expira']) < time()) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'El código ha expirado. Solicita uno nuevo.']);
         exit;
     }
 
-    $hashIngresado = hash('sha256', $codigoIngresado);
-    if (empty($usuario['codigo_verificacion']) || !hash_equals($usuario['codigo_verificacion'], $hashIngresado)) {
+    $hashGuardado = (string) ($usuario['codigo_verificacion'] ?? '');
+    $esValido = false;
+
+    if ($hashGuardado !== '') {
+        if (password_verify($codigoIngresado, $hashGuardado)) {
+            $esValido = true;
+        } elseif (hash_equals($hashGuardado, hash('sha256', $codigoIngresado))) {
+            $esValido = true;
+        }
+    }
+
+    if (!$esValido) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'El código de verificación no es correcto.']);
         exit;
@@ -99,13 +110,14 @@ try {
         SET email_verificado = 1, codigo_verificacion = NULL, verificacion_expira = NULL
         WHERE id = :id
     ');
-    $stmtVerif->execute([':id' => $usuario['id']]);
+    $stmtVerif->execute([':id' => (int) $usuario['id']]);
 
     echo json_encode([
         'ok'      => true,
         'mensaje' => '¡Correo verificado! Ya puedes iniciar sesión con tu cuenta.',
     ]);
 } catch (PDOException $e) {
+    error_log('Error verificar_correo.php: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['ok' => false, 'mensaje' => 'Error al verificar el correo en MySQL.']);
 }

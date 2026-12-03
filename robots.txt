@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /acceso.php
+Disallow: /login.php
+Disallow: /registrar.php
+Disallow: /verificar_correo.php
+Disallow: /panel_admin.php
+Disallow: /admin_estadisticas.php
+Disallow: /config.php
+
+Sitemap: https://lumendev.one/sitemap.xml
