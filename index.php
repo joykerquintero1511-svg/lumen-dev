@@ -31,6 +31,8 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
     <meta name="twitter:title" content="LumenDev | Portafolio Profesional">
     <meta name="twitter:description" content="Explora mis proyectos de desarrollo web, identidad visual y diseño UI/UX.">
     <meta name="twitter:image" content="https://joykerquintero1511-svg.github.io/lumen-dev/imagenes/preview.png">
+    <meta name="description" content="Desarrollo web, diseño gráfico, identidad visual y sistemas a medida en LumenDev.">
+    <link rel="canonical" href="https://lumendev.one/">
 
     <style>
         .nav-login-btn {
