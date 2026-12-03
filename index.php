@@ -84,7 +84,7 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
             <a href="#contacto" data-track="nav_contacto">Contacto</a>
             <?php if ($esAdminActual): ?>
                 <a href="panel_admin.php" data-track="nav_panel_admin">Panel Admin</a>
-                <a href="admin_estadisticas.php" data-track="nav_estadisticas_admin">Estadísticas</a>
+                <a href="admin_estadistica.php" data-track="nav_estadisticas_admin">Estadísticas</a>
             <?php endif; ?>
             <?php if ($usuarioActual !== null): ?>
                 <span class="nav-user-badge">
