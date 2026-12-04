@@ -33,11 +33,22 @@ $mysqlOk  = extension_loaded('pdo_mysql');
 $rutaSql  = __DIR__ . '/sql/gimnasio.sql';
 $sqlTexto = is_readable($rutaSql) ? (string) file_get_contents($rutaSql) : '';
 
+// ¿Ya hay cuentas de acceso? Sirve para ofrecer el creador de la primera cuenta.
+$hayCuentas = null;
+if ($conectado && !in_array('usuariosGim', $faltantes, true)) {
+    try {
+        $hayCuentas = (int) $pdo->query('SELECT COUNT(*) FROM usuariosGim')->fetchColumn();
+    } catch (PDOException $e) {
+        $hayCuentas = null;
+    }
+}
+
 $descripcionTabla = [
     'socios'          => 'Datos del socio: nombre, turno, cuota y asistencias.',
     'maquinas'        => 'Equipos del salón, su código QR y músculos que trabajan.',
     'sesiones_series' => 'Series y repeticiones que registra cada socio.',
     'avisos'          => 'Recordatorios de pago y novedades del salón.',
+    'usuariosGim'     => 'Cuentas de acceso: correo, contraseña (hash) y rol.',
 ];
 
 $titulo = 'Estado del sistema';
@@ -141,14 +152,25 @@ include __DIR__ . '/partials/topbar.php';
                     </div>
 
                     <div class="gym-placeholder__actions" style="justify-content: flex-start; margin-top: 20px">
-                        <a class="gym-btn gym-btn--primary" href="login.php">
-                            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-                            Entrar al sistema
-                        </a>
-                        <a class="gym-btn gym-btn--ghost" href="index.php">
-                            <i class="fa-solid fa-house" aria-hidden="true"></i>
-                            Ir al panel
-                        </a>
+                        <?php if ($hayCuentas === 0): ?>
+                            <a class="gym-btn gym-btn--primary" href="crear_admin.php">
+                                <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                                Crear primera cuenta
+                            </a>
+                            <a class="gym-btn gym-btn--ghost" href="login.php">
+                                <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                                Ir al login
+                            </a>
+                        <?php else: ?>
+                            <a class="gym-btn gym-btn--primary" href="login.php">
+                                <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                                Entrar al sistema
+                            </a>
+                            <a class="gym-btn gym-btn--ghost" href="index.php">
+                                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                                Ir al panel
+                            </a>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>

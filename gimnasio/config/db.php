@@ -2,44 +2,64 @@
 // =============================================================================
 // config/db.php — Conexión a MySQL del sistema de gimnasio
 // =============================================================================
-// Este archivo se incluye desde todas las páginas del módulo.
+// SEGURIDAD: aquí NO hay credenciales escritas. Se leen, en este orden:
 //
-// Diferencia importante con la versión anterior: si la base de datos no
-// responde, el módulo NO muere con un `die()`. Deja $pdo = null y guarda el
-// motivo en $errorConexion para que la interfaz pueda mostrarse en "vista
-// previa" con datos de ejemplo (y así se puede revisar el diseño sin BD).
+//   1. Variables de entorno (recomendado en producción si el hosting lo permite):
+//        GYM_DB_HOST, GYM_DB_NAME, GYM_DB_USER, GYM_DB_PASS
+//
+//   2. Archivo local config/local.php (fuera del control de versiones):
+//        copia config/local.example.php → config/local.php y completa los datos.
+//        gimnasio/.gitignore ya excluye ese archivo.
+//
+// Si no hay credenciales o la conexión falla, $pdo queda en null y el módulo
+// entra en modo vista previa (el diseño se puede revisar con datos de ejemplo).
 // =============================================================================
 
 // El gimnasio está en Venezuela: las fechas de vencimiento se calculan en hora local.
 date_default_timezone_set('America/Caracas');
 
-// --- Credenciales ------------------------------------------------------------
-// Se pueden sobrescribir con variables de entorno (útil en producción):
-//   GYM_DB_HOST, GYM_DB_NAME, GYM_DB_USER, GYM_DB_PASS
-$host     = getenv('GYM_DB_HOST') ?: 'localhost';
-$dbname   = getenv('GYM_DB_NAME') ?: 'smsinhbchf_lumendev';
-$username = getenv('GYM_DB_USER') ?: 'smsinhbchf_lumendev828';
-$password = getenv('GYM_DB_PASS') ?: 'Pcgamer64$2006';
+// --- Credenciales: entorno > archivo local ----------------------------------
+$configLocal = [];
+$archivoLocal = __DIR__ . '/local.php';
+
+if (is_file($archivoLocal)) {
+    $cargado = require $archivoLocal;
+    if (is_array($cargado)) {
+        $configLocal = $cargado;
+    }
+}
+
+$host     = (string) (getenv('GYM_DB_HOST') ?: ($configLocal['host'] ?? ''));
+$dbname   = (string) (getenv('GYM_DB_NAME') ?: ($configLocal['name'] ?? ''));
+$username = (string) (getenv('GYM_DB_USER') ?: ($configLocal['user'] ?? ''));
+
+$passwordEnv = getenv('GYM_DB_PASS');
+$password    = $passwordEnv !== false ? (string) $passwordEnv : (string) ($configLocal['pass'] ?? '');
 
 // --- Conexión ----------------------------------------------------------------
 $pdo           = null;
 $errorConexion = null;
 
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password, [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ]);
-} catch (PDOException $e) {
-    // No mostramos la contraseña ni la ruta completa: solo un mensaje claro.
-    $errorConexion = 'No se pudo conectar con la base de datos MySQL.';
-    $pdo = null;
+if ($host === '' || $dbname === '' || $username === '') {
+    $errorConexion = 'Faltan las credenciales de MySQL. Copia config/local.example.php a config/local.php '
+        . 'y completa los datos, o define las variables de entorno GYM_DB_*.';
+} else {
+    try {
+        $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+    } catch (PDOException $e) {
+        // Nunca se muestra la contraseña ni la ruta completa.
+        $errorConexion = 'No se pudo conectar con la base de datos MySQL. Revisa config/local.php.';
+        $pdo = null;
+    }
 }
 
 // --- Comprobaciones de instalación -------------------------------------------
 // Tablas que necesita el módulo para funcionar completo.
-const GIMNASIO_TABLAS = ['socios', 'maquinas', 'avisos', 'sesiones_series'];
+const GIMNASIO_TABLAS = ['socios', 'maquinas', 'sesiones_series', 'avisos', 'usuariosGim'];
 
 /**
  * Devuelve las tablas del módulo que aún no existen en la base de datos.

@@ -11,6 +11,8 @@
 --    3. Pestaña "Importar" → "Seleccionar archivo" → elige este gimnasio.sql.
 --    4. Pulsa "Importar" (o "Continuar"). Debe decir "Importación finalizada".
 --    5. Abre  /gimnasio/instalar.php  en el navegador para comprobar que todo está OK.
+--    6. Crea tu primera cuenta de administrador en /gimnasio/crear_admin.php
+--       (solo funciona mientras no exista ninguna cuenta). Luego, borra ese archivo.
 --
 --  Es seguro importarlo más de una vez: usa CREATE TABLE IF NOT EXISTS e
 --  INSERT IGNORE, así que no duplica datos ni rompe registros existentes.
@@ -85,6 +87,29 @@ CREATE TABLE IF NOT EXISTS avisos (
     creado_en DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY idx_avisos_creado (creado_en),
     KEY idx_avisos_tipo (tipo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 5. USUARIOS GIM: cuentas de acceso con correo y contraseña (login real).
+--    rol: administrador | entrenador | usuario (socio).
+--    socio_id enlaza la cuenta con su ficha de `socios` (obligatorio para rol usuario).
+--    La contraseña se guarda SIEMPRE con password_hash() desde PHP, nunca en texto plano.
+--    La primera cuenta de administrador se crea con /gimnasio/crear_admin.php
+--    (no se insertan usuarios de ejemplo por seguridad).
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS usuariosGim (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    email         VARCHAR(180) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    nombre        VARCHAR(120) NOT NULL,
+    rol           ENUM('administrador','entrenador','usuario') NOT NULL DEFAULT 'usuario',
+    socio_id      INT DEFAULT NULL,
+    activo        TINYINT(1) NOT NULL DEFAULT 1,
+    creado_en     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ultimo_acceso DATETIME DEFAULT NULL,
+    UNIQUE KEY uq_usuarios_gim_email (email),
+    KEY idx_usuarios_gim_socio (socio_id),
+    CONSTRAINT fk_usuarios_gim_socio FOREIGN KEY (socio_id) REFERENCES socios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =============================================================================
