@@ -396,7 +396,7 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
         $qrDecoded = json_decode(file_get_contents($qrStatsFile), true);
         $qrInitialCount = $qrDecoded['total_generated'] ?? 142;
     }
-    $qrWaLink = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584120000000';
+    $qrWaLink = $canalesContacto['whatsapp_url'] ?? 'https://wa.me/584125438885';
     ?>
 
     <style>
