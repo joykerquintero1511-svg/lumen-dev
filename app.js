@@ -115,20 +115,66 @@ document.addEventListener('DOMContentLoaded', () => {
     const body = document.body;
     const savedTheme = localStorage.getItem('theme');
 
+    function actualizarLogosTema(esClaro) {
+        const logos = document.querySelectorAll('.theme-logo');
+        logos.forEach((logo) => {
+            logo.src = esClaro
+                ? 'imagenes/LogoLumenDevnegro.png'
+                : 'imagenes/LogoLumenDevblanco.png';
+        });
+    }
+
     if (savedTheme === 'light') {
         body.classList.add('light-mode');
-        if (themeToggle) themeToggle.innerText = '🌙';
+        if (themeToggle) themeToggle.innerText = '☽ ';
+        actualizarLogosTema(true);
+    } else {
+        actualizarLogosTema(false);
     }
 
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
             body.classList.toggle('light-mode');
-            if (body.classList.contains('light-mode')) {
-                themeToggle.innerText = '🌙';
+            const esClaro = body.classList.contains('light-mode');
+
+            if (esClaro) {
+                themeToggle.innerText = '☽ ';
                 localStorage.setItem('theme', 'light');
             } else {
-                themeToggle.innerText = '☀️';
+                themeToggle.innerText = '☼';
                 localStorage.setItem('theme', 'dark');
+            }
+
+            actualizarLogosTema(esClaro);
+        });
+    }
+
+    /* ==========================================
+       MENÚ HAMBURGUESA MÓVIL
+       ========================================== */
+    const menuToggle = document.getElementById('menu-toggle');
+    const navbar = document.querySelector('.navbar');
+
+    if (menuToggle && navbar) {
+        const cerrarMenuMovil = () => {
+            menuToggle.classList.remove('is-open');
+            navbar.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        };
+
+        menuToggle.addEventListener('click', () => {
+            const estaAbierto = navbar.classList.toggle('is-open');
+            menuToggle.classList.toggle('is-open', estaAbierto);
+            menuToggle.setAttribute('aria-expanded', String(estaAbierto));
+        });
+
+        navbar.querySelectorAll('a').forEach((enlace) => {
+            enlace.addEventListener('click', cerrarMenuMovil);
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                cerrarMenuMovil();
             }
         });
     }

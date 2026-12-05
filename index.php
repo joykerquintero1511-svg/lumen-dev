@@ -74,10 +74,16 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
 
     <!-- MENÚ DE NAVEGACIÓN -->
     <header class="header">
+        
         <div class="logo-container">
-            <img src="imagenes/LogoLumenDevblanco.png" alt="Logo LumenDev" class="logo">
+            <img src="imagenes/LogoLumenDevblanco.png" alt="Logo LumenDev" class="logo theme-logo">
             <span class="brand-text">LUMEN <strong>DEV</strong></span>
         </div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
         <nav class="navbar">
             <a href="#inicio" data-track="nav_inicio">Inicio</a>
             <a href="#portafolio" data-track="nav_portafolio">Portafolio</a>
@@ -102,7 +108,7 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
                     <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
                 </a>
             <?php endif; ?>
-            <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema" data-track="btn_cambiar_tema">☀️</button>
+            <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema" data-track="btn_cambiar_tema">☼</button>
         </nav>
 
         <div class="header-spacer"></div>
@@ -173,8 +179,8 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
         <h2 class="section-title">Serv<span>icios</span></h2>
         <div class="servicios-grid">
             <div class="servicio-card reveal" data-track="servicio_diseno_grafico">
-                <h3>🎨 Diseño Gráfico Integral</h3>
-                <p>Creación de flyers, identidad visual, branding y material para redes sociales con Adobe Illustrator y herramientas modernas.</p>
+                <h3> 💰 Sistema y Interfaz de Gestión</h3>
+                <p>Diseño y desarrollo de sistemas y interfaces de gestión para optimizar la operación de tu negocio.</p>
             </div>
             <div class="servicio-card reveal" data-track="servicio_desarrollo_frontend">
                 <h3>💻 Desarrollo Web Front-End</h3>
@@ -186,44 +192,6 @@ $tieneProActual = function_exists('tieneAccesoPro') ? tieneAccesoPro() : false;
             </div>
         </div>
 
-        <!-- SECCIÓN DE COTIZADOR INTERACTIVO (RENDERIZADO DESDE PHP) -->
-        <div id="cotizador" class="cotizador-container reveal">
-            <h3>🧮 Cotiza tu proyecto con LumenDev</h3>
-            <p>Selecciona los servicios que necesitas para ver un estimado:</p>
-
-            <div class="opciones-servicios">
-                <?php foreach ($serviciosCotizador as $servicio): ?>
-                    <?php
-                        $idHtml     = htmlspecialchars($servicio['id'], ENT_QUOTES, 'UTF-8');
-                        $nombreHtml = htmlspecialchars($servicio['nombre'], ENT_QUOTES, 'UTF-8');
-                        $precio     = (float) $servicio['precio'];
-                        $evaluar    = !empty($servicio['evaluar']);
-
-                        if ($evaluar) {
-                            $etiqueta = $nombreHtml . ' (Previa evaluación)';
-                        } else {
-                            $etiqueta = $nombreHtml . ' ($' . $precio . ')';
-                        }
-                    ?>
-                    <label>
-                        <input
-                            type="checkbox"
-                            class="servicio-cb"
-                            name="servicios[]"
-                            value="<?= $idHtml ?>"
-                            data-precio="<?= $precio ?>"
-                            data-evaluar="<?= $evaluar ? 'true' : 'false' ?>"
-                            data-track="cotizador_item_<?= $idHtml ?>"
-                        >
-                        <?= $etiqueta ?>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="total-presupuesto">
-                Total estimado: <span id="total-precio">$0</span>
-            </div>
-        </div>
     </section>
 
     <!-- SECCIÓN NUESTRO PROCESO -->

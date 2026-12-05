@@ -20,14 +20,14 @@ body {
     line-height: 1.6;
 }
 
-/* --- HEADER Y NAVEGACIÓN (ACTUALIZADO) --- */
+/* --- HEADER Y NAVEGACIÓN --- */
 .header {
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
-    /* Cambiamos Flexbox por Grid para un centrado perfecto */
     display: grid;
-    grid-template-columns: 1fr auto 1fr; 
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     padding: 15px 5%;
     background-color: rgba(15, 23, 42, 0.9);
@@ -35,19 +35,18 @@ body {
     z-index: 1000;
 }
 
-/* Contenedor del Logo y Texto */
 .logo-container {
     display: flex;
     align-items: center;
-    gap: 15px; /* Separación entre la imagen y el texto */
+    gap: 15px;
+    justify-self: start;
 }
 
 .logo {
-    height: 45px; 
+    height: 45px;
     width: auto;
 }
 
-/* Estilo del texto "LUMEN Dev" */
 .brand-text {
     color: var(--text-light);
     font-size: 1.3rem;
@@ -56,15 +55,15 @@ body {
 }
 
 .brand-text strong {
-    color: var(--accent-color); /* Pinta la palabra "Dev" de verde */
+    color: var(--accent-color);
     font-weight: 700;
 }
 
-/* Navegación centrada */
 .navbar {
     display: flex;
     justify-content: center;
-    gap: 35px; /* Usamos 'gap' en lugar de margin para separar los enlaces de forma limpia */
+    align-items: center;
+    gap: 35px;
 }
 
 .navbar a {
@@ -77,6 +76,28 @@ body {
 
 .navbar a:hover {
     color: var(--accent-color);
+}
+
+/* Botón hamburguesa: oculto en escritorio */
+.menu-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    z-index: 1001;
+}
+
+.menu-toggle span {
+    display: block;
+    width: 26px;
+    height: 2.5px;
+    background-color: var(--text-light);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 /* --- SECCIÓN HERO --- */
@@ -1311,27 +1332,63 @@ body.light-mode .footer-sub {
    ====================================================== */
 @media (max-width: 768px) {
     .header {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        padding: 15px 10px;
-        gap: 15px;
+        grid-template-columns: 1fr auto;
+        padding: 12px 5%;
     }
 
-    .logo-container {
-        justify-content: center;
+    .logo {
+        height: 38px;
     }
 
+    .brand-text {
+        font-size: 1.1rem;
+    }
+
+    .menu-toggle {
+        display: flex;
+        justify-self: end;
+    }
+
+    /* Animación a "X" cuando está abierto */
+    .menu-toggle.is-open span:nth-child(1) {
+        transform: translateY(7.5px) rotate(45deg);
+    }
+
+    .menu-toggle.is-open span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu-toggle.is-open span:nth-child(3) {
+        transform: translateY(-7.5px) rotate(-45deg);
+    }
+
+    /* Menú desplegable oculto por defecto en móvil */
     .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 5%;
+        background-color: rgba(15, 23, 42, 0.97);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .navbar.is-open {
+        display: flex;
     }
 
     .navbar a {
-        font-size: 0.85rem;
+        font-size: 1rem;
     }
 
+    /* Con el header compacto en móvil, ya no hace falta tanto padding arriba */
     .hero {
-        padding-top: 140px;
+        padding-top: 95px;
         background-attachment: scroll;
     }
 
