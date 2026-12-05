@@ -2,14 +2,15 @@
 // admin_estadisticas.php - Panel privado de estadísticas para administradores de LumenDev
 require_once __DIR__ . '/config.php';
 
-$usuario = usuarioActual();
-if ($usuario === null || !esAdmin()) {
+$usuario = function_exists('usuarioActual') ? usuarioActual() : null;
+if ($usuario === null || !function_exists('esAdmin') || !esAdmin()) {
     http_response_code(403);
     ?>
     <!DOCTYPE html>
     <html lang="es">
     <head>
         <meta charset="UTF-8">
+        <meta name="robots" content="noindex, nofollow">
         <title>Acceso restringido - LumenDev</title>
         <style>
             body { background:#070b14; color:#e6eef8; font-family:system-ui,sans-serif; display:grid; place-items:center; min-height:100vh; margin:0; }
@@ -35,52 +36,53 @@ if (!in_array($dias, [7, 30, 90], true)) {
 }
 
 $pdo = obtenerConexionPDO();
+$fechaCorte = date('Y-m-d H:i:s', strtotime("-{$dias} days"));
 
 $stmtVistas = $pdo->prepare("
     SELECT etiqueta, COUNT(*) AS total
     FROM metricas_eventos
     WHERE tipo_evento = 'vista_pagina'
-      AND creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+      AND creado_en >= :desde
     GROUP BY etiqueta
     ORDER BY total DESC
     LIMIT 15
 ");
-$stmtVistas->execute([':dias' => $dias]);
+$stmtVistas->execute([':desde' => $fechaCorte]);
 $topVistas = $stmtVistas->fetchAll();
 
 $stmtClics = $pdo->prepare("
     SELECT etiqueta, COUNT(*) AS total
     FROM metricas_eventos
     WHERE tipo_evento = 'clic'
-      AND creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+      AND creado_en >= :desde
     GROUP BY etiqueta
     ORDER BY total DESC
     LIMIT 15
 ");
-$stmtClics->execute([':dias' => $dias]);
+$stmtClics->execute([':desde' => $fechaCorte]);
 $topClics = $stmtClics->fetchAll();
 
 $stmtBusquedas = $pdo->prepare("
     SELECT termino, COUNT(*) AS veces, ROUND(AVG(resultados), 1) AS prom_resultados
     FROM busquedas_sitio
-    WHERE creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+    WHERE creado_en >= :desde
     GROUP BY termino
     ORDER BY veces DESC
     LIMIT 20
 ");
-$stmtBusquedas->execute([':dias' => $dias]);
+$stmtBusquedas->execute([':desde' => $fechaCorte]);
 $topBusquedas = $stmtBusquedas->fetchAll();
 
 $stmtSinResultados = $pdo->prepare("
     SELECT termino, COUNT(*) AS veces
     FROM busquedas_sitio
     WHERE resultados = 0
-      AND creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+      AND creado_en >= :desde
     GROUP BY termino
     ORDER BY veces DESC
     LIMIT 15
 ");
-$stmtSinResultados->execute([':dias' => $dias]);
+$stmtSinResultados->execute([':desde' => $fechaCorte]);
 $busquedasVacias = $stmtSinResultados->fetchAll();
 
 $stmtTotales = $pdo->prepare("
@@ -88,18 +90,20 @@ $stmtTotales = $pdo->prepare("
         SUM(CASE WHEN tipo_evento = 'vista_pagina' THEN 1 ELSE 0 END) AS total_vistas,
         SUM(CASE WHEN tipo_evento = 'clic' THEN 1 ELSE 0 END) AS total_clics
     FROM metricas_eventos
-    WHERE creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+    WHERE creado_en >= :desde
 ");
-$stmtTotales->execute([':dias' => $dias]);
+$stmtTotales->execute([':desde' => $fechaCorte]);
 $totales = $stmtTotales->fetch() ?: ['total_vistas' => 0, 'total_clics' => 0];
 
 $stmtTotalBusq = $pdo->prepare("
     SELECT COUNT(*) AS total_busquedas
     FROM busquedas_sitio
-    WHERE creado_en >= DATE_SUB(NOW(), INTERVAL :dias DAY)
+    WHERE creado_en >= :desde
 ");
-$stmtTotalBusq->execute([':dias' => $dias]);
+$stmtTotalBusq->execute([':desde' => $fechaCorte]);
 $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
+
+$nombreAdmin = (string) ($usuario['nombre'] ?? 'Admin');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -118,7 +122,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
             --accent: #00ffcc;
             --warn: #f59e0b;
         }
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             background: var(--bg);
@@ -134,6 +138,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
         h1 { margin: 0; font-size: 1.45rem; }
         h1 span { color: var(--accent); }
         .meta { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+        .filtros { display: flex; flex-wrap: wrap; gap: 0.45rem; }
         .filtros a {
             display: inline-block; padding: 0.45rem 0.85rem; border-radius: 8px;
             border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 0.9rem;
@@ -166,7 +171,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
     <div class="top">
         <div>
             <h1>Panel de Estadísticas <span>LumenDev</span></h1>
-            <div class="meta">Admin conectado: <?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?> · Últimos <?= $dias ?> días</div>
+            <div class="meta">Admin conectado: <?= htmlspecialchars($nombreAdmin, ENT_QUOTES, 'UTF-8') ?> · Últimos <?= $dias ?> días</div>
         </div>
         <div class="filtros">
             <a href="?dias=7" class="<?= $dias === 7 ? 'activo' : '' ?>">7 días</a>
@@ -202,7 +207,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
                     <tbody>
                     <?php foreach ($topVistas as $fila): ?>
                         <tr>
-                            <td><?= htmlspecialchars($fila['etiqueta'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $fila['etiqueta'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $fila['total'] ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -221,7 +226,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
                     <tbody>
                     <?php foreach ($topClics as $fila): ?>
                         <tr>
-                            <td><?= htmlspecialchars($fila['etiqueta'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $fila['etiqueta'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $fila['total'] ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -240,7 +245,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
                     <tbody>
                     <?php foreach ($topBusquedas as $fila): ?>
                         <tr>
-                            <td><?= htmlspecialchars($fila['termino'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $fila['termino'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) $fila['prom_resultados'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= (int) $fila['veces'] ?></td>
                         </tr>
@@ -260,7 +265,7 @@ $totalBusquedas = (int) ($stmtTotalBusq->fetchColumn() ?: 0);
                     <tbody>
                     <?php foreach ($busquedasVacias as $fila): ?>
                         <tr>
-                            <td><?= htmlspecialchars($fila['termino'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $fila['termino'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td class="badge-cero"><?= (int) $fila['veces'] ?></td>
                         </tr>
                     <?php endforeach; ?>

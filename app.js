@@ -282,7 +282,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ==========================================
-       7. FLUJO ESCALONADO: LOGIN -> REGISTRO -> VERIFICAR
+       7. MÉTRICAS DE VISTAS Y CLICS (data-track)
+       ========================================== */
+    const endpointMetrica = 'registrar_metrica.php';
+    const rutaActualMetrica = window.location.pathname + window.location.search;
+
+    function enviarMetrica(payload) {
+        const body = JSON.stringify({
+            ...payload,
+            ruta: payload.ruta || rutaActualMetrica,
+        });
+
+        if (navigator.sendBeacon && payload.usarBeacon) {
+            const blob = new Blob([body], { type: 'application/json' });
+            navigator.sendBeacon(endpointMetrica, blob);
+            return;
+        }
+
+        fetch(endpointMetrica, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            keepalive: true,
+        }).catch(() => {});
+    }
+
+    const etiquetaPagina = document.body.dataset.pageTrack || document.title || rutaActualMetrica;
+    enviarMetrica({
+        tipo: 'vista_pagina',
+        etiqueta: etiquetaPagina,
+    });
+
+    document.addEventListener('click', (e) => {
+        const objetivo = e.target.closest('[data-track]');
+        if (!objetivo) return;
+
+        const etiqueta = (objetivo.dataset.track || '').trim();
+        if (!etiqueta) return;
+
+        const esEnlace = objetivo.tagName === 'A' && objetivo.href;
+        enviarMetrica({
+            tipo: 'clic',
+            etiqueta,
+            usarBeacon: Boolean(esEnlace),
+        });
+    });
+
+    window.registrarBusquedaMetrica = (termino, resultados = 0) => {
+        enviarMetrica({
+            accion: 'busqueda',
+            termino,
+            resultados,
+        });
+    };
+
+    /* ==========================================
+       8. FLUJO ESCALONADO: LOGIN -> REGISTRO -> VERIFICAR
        ========================================== */
     const stepLogin = document.getElementById('step-login');
     const stepRegistro = document.getElementById('step-registro');
