@@ -116,10 +116,10 @@ $nombreAdmin = (string) ($usuario['nombre'] ?? 'Admin');
         :root {
             --bg: #070b14;
             --card: #0e1626;
-            --border: #1e2d47;
+            --border: #20314f;
             --text: #e6eef8;
             --muted: #8fa3bd;
-            --accent: #00ffcc;
+            --accent: #0EA5E9;
             --warn: #f59e0b;
         }
         *, *::before, *::after { box-sizing: border-box; }
@@ -159,7 +159,7 @@ $nombreAdmin = (string) ($usuario['nombre'] ?? 'Admin');
         }
         .panel h2 { margin: 0 0 0.9rem; font-size: 1.05rem; }
         table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-        th, td { padding: 0.55rem 0.4rem; border-bottom: 1px solid rgba(30, 45, 71, 0.6); text-align: left; }
+        th, td { padding: 0.55rem 0.4rem; border-bottom: 1px solid rgba(25, 46, 82, 0.6); text-align: left; }
         th { color: var(--muted); font-weight: 600; }
         td:last-child, th:last-child { text-align: right; }
         .vacio { color: var(--muted); font-size: 0.9rem; padding: 0.6rem 0; }
